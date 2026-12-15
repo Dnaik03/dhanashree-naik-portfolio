@@ -1,401 +1,159 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Syne:wght@400;500;600;700;800&display=swap');
-@import "tailwindcss";
+/* ============================================================
+   GLOBAL STYLES + THEME ENGINE
+   Colours live in CSS variables. Switching theme just changes
+   data-theme="dark" on <html>, and everything updates.
+   ============================================================ */
+@import 'tailwindcss';
 
-/* =========================================================
-   1. DESIGN TOKENS
-========================================================= */
-
+/* ---------- Light mode (default) ---------- */
 :root {
-  color-scheme: light;
+  --bg: #faf8f5; /* warm alabaster */
+  --fg: #18181b; /* text */
+  --muted: rgba(24, 24, 27, 0.62);
+  --line: rgba(24, 24, 27, 0.14);
+  --accent: #c89d5c; /* brass */
 
-  /* Brand colours */
-  --color-navy: #111827;
-  --color-slate: #374151;
-  --color-blue: #00A6F5;
-  --color-mint: #10B981;
-  --color-gold: #D4AF37;
+  /* Segmented nav pill */
+  --nav-track: #f2efe9;
+  --nav-track-border: #e4dfd5;
+  --nav-track-shadow: inset 0 2px 5px rgba(120, 100, 70, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.75);
+  --nav-active: #ffffff;
+  --nav-active-text: #18181b;
+  --nav-active-shadow: 0 1px 2px rgba(120, 100, 70, 0.2), 0 6px 14px rgba(120, 100, 70, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --nav-inactive: #71717a;
 
-  /* Surfaces */
-  --color-page: #EAF5FF;
-  --color-surface: #FFFFFF;
-  --color-surface-secondary: #F8FAFC;
-  --color-surface-tertiary: #F1F5F9;
-
-  /* Text */
-  --color-text-primary: #111827;
-  --color-text-secondary: #374151;
-  --color-text-muted: #64748B;
-  --color-text-inverse: #FFFFFF;
-
-  /* Accent and borders */
-  --color-border: #E2E8F0;
-  --color-theme-border: #E2E8F0;
-  --color-accent: #00A6F5;
-  --color-accent-hover: #0284C7;
-  --color-accent-soft: #E0F2FE;
-  --color-button-text: #FFFFFF;
-
-  /* Tags */
-  --color-tag-bg: #ECFDF5;
-  --color-tag-border: #A7F3D0;
-  --color-tag-text: #047857;
-
-  /* Cards */
-  --color-card-number: #EAF5FF;
-  --color-card-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-  --color-card-hover-shadow: 0 14px 32px rgba(15, 23, 42, 0.10);
-
-  /* Journey */
-  --color-journey-dot: rgba(71, 113, 145, 0.12);
-  --color-journey-route-start: #527B9D;
-  --color-journey-route-end: #527B9D;
-  --color-journey-popup: #FFFFFF;
-
-  /* Typography */
-  --font-display: 'Syne', sans-serif;
-  --font-heading: 'Inter', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
-
-  --text-section-label: 12px;
-  --text-body: 16px;
-
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --weight-extrabold: 800;
-
-  --tracking-section-label: 1.92px;
-  --tracking-heading: -0.035em;
-
-  /* Layout */
-  --container-width: 1200px;
-  --section-spacing: 96px;
-  --card-radius: 16px;
-
-  /* Base document styles */
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-  color: var(--color-text-primary);
-  background-color: var(--color-page);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Capability ribbon (dark editorial band) */
+  --ribbon-bg: #121215;
+  --ribbon-text: #faf8f5;
+  --ribbon-line: rgba(255, 255, 255, 0.1);
 }
 
+/* ---------- Dark mode ---------- */
+[data-theme='dark'] {
+  --bg: #0e0e11; /* deep obsidian */
+  --fg: #f4f4f6;
+  --muted: rgba(244, 244, 246, 0.62);
+  --line: rgba(244, 244, 246, 0.16);
+  --accent: #c89d5c;
 
-/* =========================================================
-   2. RESET & BASE
-========================================================= */
+  --nav-track: #16161a;
+  --nav-track-border: rgba(255, 255, 255, 0.05);
+  --nav-track-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 4px 10px rgba(0, 0, 0, 0.55);
+  --nav-active: #27272d;
+  --nav-active-text: #f4f4f6;
+  --nav-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px rgba(0, 0, 0, 0.5);
+  --nav-inactive: #71717a;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+  --ribbon-bg: #16161a;
+  --ribbon-text: #f4f4f6;
+  --ribbon-line: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Make the variables usable as Tailwind classes ----------
+   bg-bg, text-fg, text-muted, border-line, text-accent, font-display ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-  background-color: var(--color-page);
 }
 
 body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-  line-height: 1.6;
-  color: var(--color-text-primary);
-  background-color: var(--color-page);
-  transition: background-color 200ms ease, color 200ms ease;
-}
-
-#root {
-  min-height: 100vh;
-  color: var(--color-text-primary);
-  background-color: var(--color-page);
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-img,
-video {
-  display: block;
-  max-width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 ::selection {
-  color: var(--color-text-primary);
-  background-color: var(--color-accent-soft);
+  background: var(--accent);
+  color: #0e0e11;
 }
 
-
-/* =========================================================
-   3. TYPOGRAPHY
-========================================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  color: var(--color-text-primary);
-}
-
-h1 {
-  font-family: var(--font-display);
-  font-weight: var(--weight-extrabold);
-  line-height: 1.15;
-  letter-spacing: var(--tracking-heading);
-}
-
-h2 {
-  font-family: var(--font-heading);
-  font-weight: var(--weight-semibold);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-heading);
-}
-
-h3 {
-  font-family: var(--font-mono);
-  font-weight: var(--weight-medium);
-  line-height: 1.4;
-}
-
-h4,
-h5,
-h6 {
-  font-family: var(--font-body);
-  font-weight: var(--weight-semibold);
-  line-height: 1.4;
-}
-
-p {
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: var(--weight-regular);
-  color: var(--color-text-secondary);
-}
-
-
-/* =========================================================
-   4. TYPOGRAPHY UTILITIES
-========================================================= */
-
-.font-display {
-  font-family: var(--font-display);
-}
-
-.font-heading {
-  font-family: var(--font-heading);
-}
-
-.font-body {
-  font-family: var(--font-body);
-}
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.text-body {
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-  line-height: 1.75;
-  color: var(--color-text-secondary);
-}
-
-.text-muted {
-  color: var(--color-text-muted);
-}
-
-.text-accent,
-.text-gradient {
-  color: var(--color-accent);
-}
-
-.section-label-text,
-.eyebrow {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-section-label);
-  font-weight: var(--weight-medium);
-  line-height: 1.5;
-  letter-spacing: var(--tracking-section-label);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-
-/* =========================================================
-   5. LAYOUT UTILITIES
-========================================================= */
-
-.container {
-  width: min(var(--container-width), calc(100% - 48px));
-  margin-inline: auto;
-}
-
-.section {
-  padding-block: var(--section-spacing);
-}
-
-.section-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.section-label::after {
-  content: '';
-  width: 36px;
-  height: 2px;
-  flex-shrink: 0;
-  background-color: var(--color-gold);
-}
-
-
-/* =========================================================
-   6. BUTTONS
-========================================================= */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 11px 20px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: var(--weight-semibold);
-  text-decoration: none;
+/* Smooth colour fade when the lamp is pulled (class is added for ~0.9s by useTheme) */
+.theme-transition,
+.theme-transition * {
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
+    background-color 0.8s ease,
+    color 0.8s ease,
+    border-color 0.8s ease !important;
 }
 
-.btn:hover {
-  transform: translateY(-2px);
-}
-
-.btn-primary {
-  color: var(--color-button-text);
-  background-color: var(--color-text-primary);
-}
-
-.btn-primary:hover {
-  color: var(--color-text-inverse);
-  background-color: var(--color-accent);
-}
-
-.btn-secondary {
-  color: var(--color-text-primary);
-  background-color: transparent;
-  border-color: var(--color-theme-border);
-}
-
-.btn-secondary:hover {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent-soft);
-}
-
-
-/* =========================================================
-   7. SHARED CARDS
-========================================================= */
-
-.card {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-theme-border);
-  border-radius: var(--card-radius);
-  transition:
-    background-color 200ms ease,
-    color 200ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
-}
-
-.card:hover {
-  border-color: var(--color-accent);
-  box-shadow: var(--color-card-hover-shadow);
-  transform: translateY(-3px);
-}
-
-
-/* =========================================================
-   8. FORMS & ACCESSIBILITY
-========================================================= */
-
-input,
-textarea,
-select {
-  color: var(--color-text-primary);
-  background-color: var(--color-surface);
-  border-color: var(--color-theme-border);
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: var(--color-text-muted);
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-
-/* =========================================================
-   9. RESPONSIVE & REDUCED MOTION
-========================================================= */
-
-@media (max-width: 768px) {
-  :root {
-    --section-spacing: 64px;
-  }
-
-  .container {
-    width: calc(100% - 32px);
+/* Hide the system cursor only on devices with a real mouse (custom cursor replaces it) */
+@media (pointer: fine) {
+  body,
+  a,
+  button {
+    cursor: none;
   }
 }
 
+/* Respect people who turn animations off in their OS settings */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* ---------- Capability ribbon marquee ---------- */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 45s linear infinite;
+}
+.marquee-track.reverse {
+  animation-name: marquee-right;
+  animation-duration: 52s;
+}
+/* Pause while hovering so the text can be read */
+.ribbon:hover .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* ---------- Monochrome company logos (works for any black SVG/PNG) ---------- */
+.logo-mono { filter: brightness(0); }
+[data-theme='dark'] .logo-mono { filter: brightness(0) invert(1); }
+
+/* ---------- Faint architectural grid behind the hero portrait ---------- */
+.hero-grid {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 20%, transparent 75%);
+  opacity: 0.55;
+}
+
+/* ---------- DN-Bot colours (obsidian in light mode, ivory in dark mode) ---------- */
+:root {
+  --bot-body-a: #34343b;
+  --bot-body-b: #17171b;
+  --bot-rim: rgba(255, 255, 255, 0.14);
+}
+[data-theme='dark'] {
+  --bot-body-a: #f4f0e6;
+  --bot-body-b: #cdc6b6;
+  --bot-rim: rgba(255, 255, 255, 0.5);
 }

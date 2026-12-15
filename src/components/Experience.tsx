@@ -1,427 +1,285 @@
+// ============================================================
+//  Experience.tsx — "03 / EXPERIENCE & EDUCATION"
+//  Left (7 cols): expandable work ledger on a timeline.  Right (5 cols): sticky education cards.
+//  Includes cursor-following surprise memory reveal on hover.
+// ============================================================
+import { useState, type MouseEvent } from 'react'
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
+import { education, productDomains, roles, type EducationItem, type Role } from '../data/experienceData'
+import { ArrowIcon, PillarIcons } from './Icons'
 
-import { useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import './Experience.css'
-
-type Tone = 'work' | 'learn'
-
-interface Entry {
-  id: string
-  tone: Tone
-  org: string
-  title: string
-  subtitle?: string
-  duration: string
-  description?: string
-  label: string
-  skills: string[]
-  focus: string
+interface ActiveMemory {
+  image: string
+  caption?: string
 }
 
-const workExperience: Entry[] = [
-  {
-    id: 'absynergy',
-    tone: 'work',
-    org: 'ABsynergy',
-    title: 'Product Development Associate · Freelancer',
-    duration: 'Aug 2026 — Present',
-    description:
-      'Working on client-facing products: turning business requirements into practical digital solutions and coordinating with developers all the way through delivery.',
-    label: 'What I do',
-    skills: [
-      'Requirements',
-      'Product Thinking',
-      'Solution Research',
-      'Client Communication',
-      'Developer Coordination',
-      'Testing',
-      'Delivery',
-    ],
-    focus:
-      'Understanding problems → shaping solutions → getting them built',
-  },
-  {
-    id: 'techwalnut',
-    tone: 'work',
-    org: 'Techwalnut Innovations LLP',
-    title: 'Product Intern',
-    duration: 'Aug 2025 — Aug 2026',
-    description:
-      'Worked across the product lifecycle and gained hands-on experience in product operations, testing, documentation, client communication and product coordination.',
-    label: 'What I worked across',
-    skills: [
-      'Product Operations',
-      'Requirements',
-      'UAT',
-      'Bug Reporting',
-      'Documentation',
-      'Client Support',
-      'Product Research',
-      'Usage Analysis',
-    ],
-    focus:
-      'Learning how products move from requirements to release',
-  },
-]
+function RoleCard({
+  role,
+  onMemoryEnter,
+  onMemoryLeave,
+}: {
+  role: Role
+  onMemoryEnter: (mem: ActiveMemory) => void
+  onMemoryLeave: () => void
+}) {
+  const [open, setOpen] = useState(true)
+  const [hovered, setHovered] = useState<string | null>(null)
 
-const education: Entry[] = [
-  {
-    id: 'rbu',
-    tone: 'learn',
-    org: 'Ramdeobaba University',
-    title: 'Master of Computer Applications',
-    subtitle: 'AI/ML Specialization',
-    duration: 'Sept 2024 — Aug 2026',
-    label: 'What it added to my foundation',
-    skills: [
-      'AI/ML',
-      'Software & Technology',
-      'Data',
-      'Problem Solving',
-      'Technical Thinking',
-    ],
-    focus:
-      'Understanding technology and exploring how AI can be applied to real-world problems',
-  },
-  {
-    id: 'dacd',
-    tone: 'learn',
-    org: 'Dr. Ambedkar College, Deekshabhoomi, Nagpur',
-    title: 'Bachelor of Computer Applications',
-    duration: 'Sept 2021 — Apr 2024',
-    label: 'What it built',
-    skills: [
-      'Computer Science Fundamentals',
-      'Programming',
-      'Software',
-      'Database',
-      'Technology Foundation',
-    ],
-    focus:
-      'Building the technical foundation that led me toward product and technology',
-  },
-]
-
-const chapters = [
-  {
-    id: 'worked',
-    label: 'Where I’ve worked',
-    hint: 'Turning ideas into products',
-  },
-  {
-    id: 'learned',
-    label: 'What shaped me',
-    hint: 'Building my foundation',
-  },
-  {
-    id: 'going',
-    label: 'The direction',
-    hint: 'What I’m working toward',
-  },
-] as const
-
-type ChapterId = (typeof chapters)[number]['id']
-
-function Chevron() {
-  return (
-    <svg
-      className="exp-chevron"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
-function FocusLine({ text }: { text: string }) {
-  const steps = text.split('→').map((s) => s.trim())
-
-  if (steps.length < 2) {
-    return <p className="exp-focus__text">{text}</p>
+  const handleEnter = () => {
+    if (role.memoryImage) {
+      onMemoryEnter({ image: role.memoryImage, caption: role.memoryCaption ?? role.company })
+    }
   }
 
   return (
-    <ol className="exp-flow">
-      {steps.map((step) => (
-        <li key={step}>{step}</li>
-      ))}
-    </ol>
-  )
-}
+    <div className="relative min-w-0 pl-8 sm:pl-9 md:pl-12">
+      {/* glowing timeline node */}
+      <span
+        className="absolute left-0 top-9 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-accent"
+        style={{ boxShadow: '0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 18px var(--accent)' }}
+      />
 
-function EntryCard({
-  entry,
-  open,
-  onToggle,
-}: {
-  entry: Entry
-  open: boolean
-  onToggle: () => void
-}) {
-  const isNow = entry.duration.includes('Present')
-  const bodyId = `exp-body-${entry.id}`
-
-  return (
-    <article
-      className="exp-card"
-      data-tone={entry.tone}
-      data-open={open}
-    >
-      <span className="exp-card__dot" aria-hidden="true" />
-
-      <button
-        type="button"
-        className="exp-card__head"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={onToggle}
+      <article
+        onMouseEnter={handleEnter}
+        onMouseLeave={onMemoryLeave}
+        className="min-w-0 overflow-hidden rounded-2xl border border-line p-5 sm:p-6 md:p-8"
+        style={{ background: 'color-mix(in srgb, var(--fg) 2.5%, transparent)' }}
       >
-        <span className="exp-card__heading">
-          <span className="exp-card__org">{entry.org}</span>
-          <span className="exp-card__title">{entry.title}</span>
-
-          {entry.subtitle && (
-            <span className="exp-card__sub">
-              {entry.subtitle}
-            </span>
-          )}
-        </span>
-
-        <span className="exp-card__meta">
-          {isNow && <span className="exp-now">Now</span>}
-          <span className="exp-date">{entry.duration}</span>
-          <Chevron />
-        </span>
-      </button>
-
-      <div id={bodyId} className="exp-card__collapse">
-        <div className="exp-card__inner">
-          {entry.description && (
-            <p className="exp-card__desc">
-              {entry.description}
+        {/* Header */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+              {role.period}
+              {role.duration && <span className="ml-2 text-muted">· {role.duration}</span>}
             </p>
-          )}
+            <h3 className="mt-3 break-words font-display text-[clamp(1.6rem,2.6vw,2.2rem)] font-medium leading-tight">
+              {role.company}
+            </h3>
+            <p className="mt-1 text-[15px]">{role.role}</p>
+            {role.project && <p className="mt-1 text-[13px] text-muted">Project: {role.project}</p>}
+          </div>
 
-          <p className="exp-label">{entry.label}</p>
-
-          <ul className="exp-chips">
-            {entry.skills.map((skill) => (
-              <li key={skill} className="exp-chip">
-                {skill}
-              </li>
-            ))}
-          </ul>
-
-          <div className="exp-focus">
-            <p className="exp-label exp-label--gold">
-              Focus
-            </p>
-            <FocusLine text={entry.focus} />
+          <div className="flex shrink-0 items-center gap-2">
+            {role.link && (
+              <a
+                href={role.link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="Visit ↗"
+                className="inline-flex items-center gap-1.5 rounded-full border border-fg px-4 py-2 text-[12.5px] font-medium transition-colors hover:bg-fg hover:text-bg"
+              >
+                {role.link.label} <ArrowIcon width={14} height={14} />
+              </a>
+            )}
+            <button
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              data-cursor={open ? 'COLLAPSE' : 'EXPAND'}
+              className="grid h-9 w-9 place-items-center rounded-full border border-line text-[15px] transition-colors hover:border-fg"
+              aria-label={open ? 'Collapse details' : 'Expand details'}
+            >
+              <motion.span animate={{ rotate: open ? 180 : 0 }}>⌄</motion.span>
+            </button>
           </div>
         </div>
-      </div>
-    </article>
-  )
-}
 
-function Experience() {
-  const [active, setActive] = useState<ChapterId>('worked')
-  const [openId, setOpenId] = useState<string | null>(
-    workExperience[0].id,
-  )
+        {/* Product pill strip */}
+        {role.products && (
+          <div
+            className="mt-6 min-w-0 rounded-xl border border-accent/50 p-4"
+            style={{ background: 'color-mix(in srgb, var(--accent) 8%, transparent)' }}
+          >
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">{role.products.title}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {role.products.products.map((p) => (
+                <li key={p} className="max-w-full">
+                  <button
+                    onPointerEnter={() => setHovered(p)}
+                    onPointerLeave={() => setHovered(null)}
+                    onFocus={() => setHovered(p)}
+                    onBlur={() => setHovered(null)}
+                    className="rounded-full border border-line bg-bg px-3.5 py-1.5 text-left text-[12.5px] leading-snug transition-colors hover:border-accent"
+                  >
+                    {p}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {/* min-h instead of fixed h-4 prevents wrapping text from overflowing the card border */}
+            <p className="mt-3 min-h-[1.25rem] text-[12px] leading-relaxed text-muted">
+              {hovered
+                ? productDomains[hovered]
+                : 'Library · digital identity · software lifecycle · zoological systems · industrial manufacturing · workforce'}
+            </p>
+          </div>
+        )}
 
-  const activeIndex = chapters.findIndex(
-    (chapter) => chapter.id === active,
-  )
-
-  const selectChapter = (id: ChapterId) => {
-    setActive(id)
-
-    if (id === 'worked') {
-      setOpenId(workExperience[0].id)
-    }
-
-    if (id === 'learned') {
-      setOpenId(education[0].id)
-    }
-  }
-
-  const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-
-    e.preventDefault()
-
-    const step = e.key === 'ArrowRight' ? 1 : -1
-    const next =
-      (activeIndex + step + chapters.length) % chapters.length
-
-    selectChapter(chapters[next].id)
-
-    const buttons =
-      e.currentTarget.querySelectorAll<HTMLButtonElement>(
-        'button[role="tab"]',
-      )
-
-    buttons[next]?.focus()
-  }
-
-  const toggle = (id: string) => {
-    setOpenId((current) => (current === id ? null : id))
-  }
-
-  const renderList = (items: Entry[]) => (
-    <div className="exp-timeline">
-      {items.map((item) => (
-        <EntryCard
-          key={item.id}
-          entry={item}
-          open={openId === item.id}
-          onToggle={() => toggle(item.id)}
-        />
-      ))}
+        {/* 2x2 pillars */}
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {role.pillars.map((p) => {
+                  const Icon = PillarIcons[p.icon]
+                  return (
+                    <div key={p.title} className="group min-w-0 rounded-xl border border-line p-5 transition-colors hover:border-accent/70">
+                      <span
+                        className="grid h-9 w-9 place-items-center rounded-lg text-accent"
+                        style={{ background: 'color-mix(in srgb, var(--accent) 12%, transparent)' }}
+                      >
+                        <Icon width={18} height={18} />
+                      </span>
+                      <p className="mt-4 break-words text-[14.5px] font-medium leading-snug">{p.title}</p>
+                      <p className="mt-2 break-words text-[13px] leading-relaxed text-muted">{p.body}</p>
+                    </div>
+                  )
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </article>
     </div>
   )
+}
+
+function EducationCard({
+  item,
+  onMemoryEnter,
+  onMemoryLeave,
+}: {
+  item: EducationItem
+  onMemoryEnter: (mem: ActiveMemory) => void
+  onMemoryLeave: () => void
+}) {
+  const handleEnter = () => {
+    if (item.memoryImage) {
+      onMemoryEnter({ image: item.memoryImage, caption: item.memoryCaption ?? item.degree })
+    }
+  }
 
   return (
-    <section id="experience" className="section exp">
-      <div className="container">
-        {/* Story-led introduction */}
-        <header className="exp-header">
-          <p className="eyebrow mb-3">
-            The path so far
-          </p>
+    <motion.div
+      whileHover={{ y: -3 }}
+      onMouseEnter={handleEnter}
+      onMouseLeave={onMemoryLeave}
+      className={`min-w-0 rounded-2xl border p-6 md:p-7 ${item.featured ? 'border-accent' : 'border-line'}`}
+      style={{
+        background: item.featured ? 'color-mix(in srgb, var(--accent) 7%, transparent)' : 'transparent',
+        boxShadow: item.featured ? '0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent)' : undefined,
+      }}
+    >
+      {item.badge && (
+        <span className="inline-block rounded-full bg-accent px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#0E0E11]">
+          {item.badge}
+        </span>
+      )}
+      <h3 className={`break-words font-display text-[23px] font-medium leading-snug ${item.badge ? 'mt-4' : ''}`}>
+        {item.degree}
+      </h3>
+      <p className="mt-2 break-words text-[14px] leading-relaxed">{item.institution}</p>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <span className="text-[12.5px] text-muted">{item.period}</span>
+        <span className="rounded-full border border-accent px-3.5 py-1.5 text-[12px] font-medium">{item.score}</span>
+      </div>
+    </motion.div>
+  )
+}
 
-          <h1 className="mb-5 font-display text-4xl font-black tracking-tight text-\[#111827] sm:text-5xl">
-            EXPER<span className="text-[#00A6F5]">IENCE</span>
-          </h1>
+export default function Experience() {
+  const [activeMemory, setActiveMemory] = useState<ActiveMemory | null>(null)
 
-          <p className="mt-2 max-w-2xl text-base leading-7 text-[#374151] sm:text-lg">
-            Every role, every lesson, a clearer sense of the
-            products I want to help shape.
-          </p>
-        </header>
+  const cursorX = useMotionValue(-300)
+  const cursorY = useMotionValue(-300)
+  const smoothX = useSpring(cursorX, { stiffness: 320, damping: 28 })
+  const smoothY = useSpring(cursorY, { stiffness: 320, damping: 28 })
 
-        {/* Journey track */}
-        <div
-          className="exp-track"
-          role="tablist"
-          aria-label="Journey chapters"
-          data-step={activeIndex}
-          onKeyDown={onTabKeyDown}
-        >
-          <div className="exp-track__line" aria-hidden="true">
-            <span className="exp-track__fill" />
+  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
+    cursorX.set(e.clientX + 20)
+    cursorY.set(e.clientY + 20)
+  }
+
+  return (
+    <section
+      id="experience"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setActiveMemory(null)}
+      className="relative scroll-mt-16 overflow-x-clip px-6 py-28 md:px-16 md:py-36"
+    >
+      {/* Floating cursor surprise memory box */}
+      <AnimatePresence>
+        {activeMemory && (
+          <motion.div
+            key={activeMemory.image}
+            initial={{ opacity: 0, scale: 0.86, rotate: -4 }}
+            animate={{ opacity: 1, scale: 1, rotate: -2 }}
+            exit={{ opacity: 0, scale: 0.86, rotate: 2 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            style={{ left: smoothX, top: smoothY }}
+            className="pointer-events-none fixed z-[65] hidden w-[196px] overflow-hidden rounded-2xl border border-line bg-bg p-2 shadow-[0_20px_50px_rgba(0,0,0,0.22)] md:block"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/5">
+              <img
+                src={activeMemory.image}
+                alt={activeMemory.caption ?? 'Experience memory'}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {activeMemory.caption && (
+              <p className="truncate px-1.5 pt-2 pb-0.5 text-center text-[10.5px] font-medium tracking-[0.14em] text-muted uppercase">
+                {activeMemory.caption}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="mx-auto max-w-[1140px]">
+        <p className="text-[12px] font-medium tracking-[0.28em] text-muted">03 / EXPERIENCE &amp; EDUCATION</p>
+        <h2 className="mt-5 max-w-[760px] font-display text-[clamp(2.1rem,4.2vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.01em]">
+          Hands-on product work, backed by an <em className="italic text-accent">AI/ML</em> foundation.
+        </h2>
+
+        <div className="mt-16 grid gap-14 lg:grid-cols-12">
+          {/* Work experience */}
+          <div className="min-w-0 lg:col-span-7">
+            <div className="relative space-y-8">
+              <span className="absolute bottom-0 left-0 top-0 w-px bg-line" aria-hidden />
+              {roles.map((r) => (
+                <RoleCard
+                  key={r.id}
+                  role={r}
+                  onMemoryEnter={setActiveMemory}
+                  onMemoryLeave={() => setActiveMemory(null)}
+                />
+              ))}
+            </div>
           </div>
 
-          {chapters.map((chapter, index) => {
-            const isActive = chapter.id === active
-            const isPast = index < activeIndex
-
-            return (
-              <button
-                key={chapter.id}
-                type="button"
-                role="tab"
-                id={`exp-tab-${chapter.id}`}
-                aria-selected={isActive}
-                aria-controls={`exp-panel-${chapter.id}`}
-                tabIndex={isActive ? 0 : -1}
-                className="exp-stop"
-                data-active={isActive}
-                data-past={isPast}
-                onClick={() => selectChapter(chapter.id)}
-              >
-                <span
-                  className="exp-stop__node"
-                  aria-hidden="true"
-                >
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-
-                <span className="exp-stop__label">
-                  {chapter.label}
-                </span>
-
-                <span className="exp-stop__hint">
-                  {chapter.hint}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Journey panels */}
-        <div
-          key={active}
-          className="exp-panel"
-          role="tabpanel"
-          id={`exp-panel-${active}`}
-          aria-labelledby={`exp-tab-${active}`}
-          tabIndex={0}
-        >
-          {active === 'worked' && renderList(workExperience)}
-
-          {active === 'learned' && renderList(education)}
-
-          {/* The direction — opens directly */}
-          {active === 'going' && (
-            <div className="exp-next">
-              <div className="exp-reveal">
-                <p className="exp-reveal__kicker">
-                  THE NEXT CHAPTER
-                </p>
-
-                <h3 className="exp-reveal__title">
-                  Where ideas meet{' '}
-                  <br /><span>execution</span>
-                </h3>
-
-                <p className="exp-reveal__text">
-                  I’m working toward a career at the intersection
-                  of product, technology and creative
-                  problem-solving while understanding what people
-                  need, exploring what’s possible, and helping
-                  turn ideas into meaningful products.
-                </p>
-
-                {/* Existing navigation buttons */}
-                <div className="exp-reveal__actions">
-                  <a
-                    className="exp-btn exp-btn--primary"
-                    href="#contact"
-                  >
-                    Let’s connect    
-                    <span aria-hidden="true">↗</span>
-                  </a>
-
-                  <a
-                    className="exp-btn exp-btn--ghost"
-                    href="#work"
-                  >
-                    See what I’ve built   
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-
-                <p className="exp-reveal__note">
-                  Always curious. Always building. <br />
-                  Open to meaningful opportunities in product and technology.
-                </p>
+          {/* Education (sticky) */}
+          <aside className="min-w-0 lg:col-span-5">
+            <div className="lg:sticky lg:top-28">
+              <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-muted">Academic Foundation</p>
+              <div className="mt-5 space-y-5">
+                {education.map((e) => (
+                  <EducationCard
+                    key={e.id}
+                    item={e}
+                    onMemoryEnter={setActiveMemory}
+                    onMemoryLeave={() => setActiveMemory(null)}
+                  />
+                ))}
               </div>
             </div>
-          )}
+          </aside>
         </div>
       </div>
     </section>
   )
 }
-
-export default Experience
