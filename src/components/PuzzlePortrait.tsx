@@ -204,9 +204,12 @@ export default function PuzzlePortrait({ sectionRef }: { sectionRef?: React.RefO
 
     return () => unsubscribe()
   }, [scrollYProgress])
-  
+
   const still = useMotionValue(1)
   const progress = reduce ? still : smoothProgress
+  useEffect(() => {
+    console.log('PUZZLE REDUCED MOTION:', reduce)
+  }, [reduce])
   const frameOpacity = useTransform(progress, [0.92, 1], [0, 1])
 
   return (
