@@ -196,6 +196,13 @@ export default function PuzzlePortrait({ sectionRef }: { sectionRef?: React.RefO
     damping: 22,
     mass: 0.8,
   })
+  useEffect(() => {
+    const unsubscribe = smoothProgress.on('change', (value) => {
+      console.log('PUZZLE SMOOTH PROGRESS:', value)
+    })
+
+    return () => unsubscribe()
+  }, [smoothProgress])
 
   useEffect(() => {
     const unsubscribe = scrollYProgress.on('change', (value) => {
