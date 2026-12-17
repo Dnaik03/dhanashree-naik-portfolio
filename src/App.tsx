@@ -27,9 +27,8 @@ import Skills from './components/Skills'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
-
 // Intro timing in seconds (matches the 0.0–1.8s spec)
-const TIMING = { expand: 0.7, burst: 1.3, done: 1.8 }
+const TIMING = { expand: 0.6, burst: 2.0, done: 2.6 }
 
 const slugFromUrl = () => {
   const slug = new URLSearchParams(window.location.search).get('case')

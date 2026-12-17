@@ -13,6 +13,33 @@ interface ActiveMemory {
   caption?: string
 }
 
+function PolaroidCard({
+  memory,
+  className = '',
+}: {
+  memory: ActiveMemory
+  className?: string
+}) {
+  return (
+    <div
+      className={`overflow-hidden rounded-2xl border border-line bg-bg p-2.5 shadow-[0_22px_55px_rgba(0,0,0,0.24)] ${className}`}
+    >
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/5">
+        <img
+          src={memory.image}
+          alt={memory.caption ?? 'Experience memory'}
+          className="h-full w-full object-cover"
+        />
+      </div>
+      {memory.caption && (
+        <p className="truncate px-1.5 pt-2 pb-0.5 text-center text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted">
+          {memory.caption}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function RoleCard({
   role,
   onMemoryEnter,
@@ -25,14 +52,12 @@ function RoleCard({
   const [open, setOpen] = useState(true)
   const [hovered, setHovered] = useState<string | null>(null)
 
-  const handleEnter = () => {
-    if (role.memoryImage) {
-      onMemoryEnter({ image: role.memoryImage, caption: role.memoryCaption ?? role.company })
-    }
-  }
+  const memoryPayload: ActiveMemory | null = role.memoryImage
+    ? { image: role.memoryImage, caption: role.memoryCaption ?? role.company }
+    : null
 
   return (
-    <div className="relative min-w-0 pl-8 sm:pl-9 md:pl-12">
+    <div className="relative min-w-0 pl-6 sm:pl-9 md:pl-12">
       {/* glowing timeline node */}
       <span
         className="absolute left-0 top-9 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-accent"
@@ -40,42 +65,43 @@ function RoleCard({
       />
 
       <article
-        onMouseEnter={handleEnter}
+        onMouseEnter={() => memoryPayload && onMemoryEnter(memoryPayload)}
         onMouseLeave={onMemoryLeave}
-        className="min-w-0 overflow-hidden rounded-2xl border border-line p-5 sm:p-6 md:p-8"
+        className="min-w-0 overflow-hidden rounded-2xl border border-line p-4 sm:p-6 md:p-8"
         style={{ background: 'color-mix(in srgb, var(--fg) 2.5%, transparent)' }}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-4">
+          <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+            <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-accent sm:text-[11px] sm:tracking-[0.22em]">
               {role.period}
               {role.duration && <span className="ml-2 text-muted">· {role.duration}</span>}
             </p>
-            <h3 className="mt-3 break-words font-display text-[clamp(1.6rem,2.6vw,2.2rem)] font-medium leading-tight">
+            <h3 className="mt-2.5 break-words font-display text-[clamp(1.45rem,6vw,2.2rem)] font-medium leading-tight sm:mt-3">
               {role.company}
             </h3>
-            <p className="mt-1 text-[15px]">{role.role}</p>
-            {role.project && <p className="mt-1 text-[13px] text-muted">Project: {role.project}</p>}
+            <p className="mt-1 break-words text-[14px] sm:text-[15px]">{role.role}</p>
+            {role.project && <p className="mt-1 break-words text-[12.5px] text-muted sm:text-[13px]">Project: {role.project}</p>}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {role.link && (
               <a
                 href={role.link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="Visit ↗"
-                className="inline-flex items-center gap-1.5 rounded-full border border-fg px-4 py-2 text-[12.5px] font-medium transition-colors hover:bg-fg hover:text-bg"
+                className="inline-flex items-center gap-1.5 rounded-full border border-fg px-3.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-fg hover:text-bg sm:px-4 sm:py-2 sm:text-[12.5px]"
               >
                 {role.link.label} <ArrowIcon width={14} height={14} />
               </a>
             )}
             <button
+              type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               data-cursor={open ? 'COLLAPSE' : 'EXPAND'}
-              className="grid h-9 w-9 place-items-center rounded-full border border-line text-[15px] transition-colors hover:border-fg"
+              className="grid h-8 w-8 place-items-center rounded-full border border-line text-[15px] transition-colors hover:border-fg sm:h-9 sm:w-9"
               aria-label={open ? 'Collapse details' : 'Expand details'}
             >
               <motion.span animate={{ rotate: open ? 180 : 0 }}>⌄</motion.span>
@@ -86,7 +112,7 @@ function RoleCard({
         {/* Product pill strip */}
         {role.products && (
           <div
-            className="mt-6 min-w-0 rounded-xl border border-accent/50 p-4"
+            className="mt-5 min-w-0 rounded-xl border border-accent/50 p-3.5 sm:mt-6 sm:p-4"
             style={{ background: 'color-mix(in srgb, var(--accent) 8%, transparent)' }}
           >
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">{role.products.title}</p>
@@ -94,10 +120,12 @@ function RoleCard({
               {role.products.products.map((p) => (
                 <li key={p} className="max-w-full">
                   <button
+                    type="button"
                     onPointerEnter={() => setHovered(p)}
                     onPointerLeave={() => setHovered(null)}
                     onFocus={() => setHovered(p)}
                     onBlur={() => setHovered(null)}
+                    onClick={() => setHovered((cur) => (cur === p ? null : p))}
                     className="rounded-full border border-line bg-bg px-3.5 py-1.5 text-left text-[12.5px] leading-snug transition-colors hover:border-accent"
                   >
                     {p}
@@ -105,7 +133,6 @@ function RoleCard({
                 </li>
               ))}
             </ul>
-            {/* min-h instead of fixed h-4 prevents wrapping text from overflowing the card border */}
             <p className="mt-3 min-h-[1.25rem] text-[12px] leading-relaxed text-muted">
               {hovered
                 ? productDomains[hovered]
@@ -124,19 +151,19 @@ function RoleCard({
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid gap-3 sm:mt-6 sm:grid-cols-2">
                 {role.pillars.map((p) => {
                   const Icon = PillarIcons[p.icon]
                   return (
-                    <div key={p.title} className="group min-w-0 rounded-xl border border-line p-5 transition-colors hover:border-accent/70">
+                    <div key={p.title} className="group min-w-0 rounded-xl border border-line p-4 transition-colors hover:border-accent/70 sm:p-5">
                       <span
                         className="grid h-9 w-9 place-items-center rounded-lg text-accent"
                         style={{ background: 'color-mix(in srgb, var(--accent) 12%, transparent)' }}
                       >
                         <Icon width={18} height={18} />
                       </span>
-                      <p className="mt-4 break-words text-[14.5px] font-medium leading-snug">{p.title}</p>
-                      <p className="mt-2 break-words text-[13px] leading-relaxed text-muted">{p.body}</p>
+                      <p className="mt-3.5 break-words text-[14px] font-medium leading-snug sm:mt-4 sm:text-[14.5px]">{p.title}</p>
+                      <p className="mt-1.5 break-words text-[12.5px] leading-relaxed text-muted sm:mt-2 sm:text-[13px]">{p.body}</p>
                     </div>
                   )
                 })}
@@ -158,18 +185,16 @@ function EducationCard({
   onMemoryEnter: (mem: ActiveMemory) => void
   onMemoryLeave: () => void
 }) {
-  const handleEnter = () => {
-    if (item.memoryImage) {
-      onMemoryEnter({ image: item.memoryImage, caption: item.memoryCaption ?? item.degree })
-    }
-  }
+  const memoryPayload: ActiveMemory | null = item.memoryImage
+    ? { image: item.memoryImage, caption: item.memoryCaption ?? item.degree }
+    : null
 
   return (
     <motion.div
       whileHover={{ y: -3 }}
-      onMouseEnter={handleEnter}
+      onMouseEnter={() => memoryPayload && onMemoryEnter(memoryPayload)}
       onMouseLeave={onMemoryLeave}
-      className={`min-w-0 rounded-2xl border p-6 md:p-7 ${item.featured ? 'border-accent' : 'border-line'}`}
+      className={`min-w-0 rounded-2xl border p-5 sm:p-6 md:p-7 ${item.featured ? 'border-accent' : 'border-line'}`}
       style={{
         background: item.featured ? 'color-mix(in srgb, var(--accent) 7%, transparent)' : 'transparent',
         boxShadow: item.featured ? '0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent)' : undefined,
@@ -180,13 +205,13 @@ function EducationCard({
           {item.badge}
         </span>
       )}
-      <h3 className={`break-words font-display text-[23px] font-medium leading-snug ${item.badge ? 'mt-4' : ''}`}>
+      <h3 className={`break-words font-display text-[20px] font-medium leading-snug sm:text-[23px] ${item.badge ? 'mt-3.5 sm:mt-4' : ''}`}>
         {item.degree}
       </h3>
-      <p className="mt-2 break-words text-[14px] leading-relaxed">{item.institution}</p>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <span className="text-[12.5px] text-muted">{item.period}</span>
-        <span className="rounded-full border border-accent px-3.5 py-1.5 text-[12px] font-medium">{item.score}</span>
+      <p className="mt-2 break-words text-[13.5px] leading-relaxed sm:text-[14px]">{item.institution}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5 sm:mt-5 sm:gap-3 sm:pt-4">
+        <span className="text-[12px] text-muted sm:text-[12.5px]">{item.period}</span>
+        <span className="rounded-full border border-accent px-3 py-1 text-[11.5px] font-medium sm:px-3.5 sm:py-1.5 sm:text-[12px]">{item.score}</span>
       </div>
     </motion.div>
   )
@@ -210,9 +235,9 @@ export default function Experience() {
       id="experience"
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setActiveMemory(null)}
-      className="relative scroll-mt-16 overflow-x-clip px-6 py-28 md:px-16 md:py-36"
+      className="relative scroll-mt-16 overflow-x-clip px-4 py-20 sm:px-6 md:px-16 md:py-36"
     >
-      {/* Floating cursor surprise memory box */}
+      {/* Floating cursor-following polaroid */}
       <AnimatePresence>
         {activeMemory && (
           <motion.div
@@ -222,20 +247,9 @@ export default function Experience() {
             exit={{ opacity: 0, scale: 0.86, rotate: 2 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             style={{ left: smoothX, top: smoothY }}
-            className="pointer-events-none fixed z-[65] hidden w-[196px] overflow-hidden rounded-2xl border border-line bg-bg p-2 shadow-[0_20px_50px_rgba(0,0,0,0.22)] md:block"
+            className="pointer-events-none fixed z-[65] w-[180px] md:w-[220px]"
           >
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-black/5">
-              <img
-                src={activeMemory.image}
-                alt={activeMemory.caption ?? 'Experience memory'}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            {activeMemory.caption && (
-              <p className="truncate px-1.5 pt-2 pb-0.5 text-center text-[10.5px] font-medium tracking-[0.14em] text-muted uppercase">
-                {activeMemory.caption}
-              </p>
-            )}
+            <PolaroidCard memory={activeMemory} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -246,10 +260,10 @@ export default function Experience() {
           Hands-on product work, backed by an <em className="italic text-accent">AI/ML</em> foundation.
         </h2>
 
-        <div className="mt-16 grid gap-14 lg:grid-cols-12">
+        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-14">
           {/* Work experience */}
           <div className="min-w-0 lg:col-span-7">
-            <div className="relative space-y-8">
+            <div className="relative space-y-6 sm:space-y-8">
               <span className="absolute bottom-0 left-0 top-0 w-px bg-line" aria-hidden />
               {roles.map((r) => (
                 <RoleCard
@@ -266,7 +280,7 @@ export default function Experience() {
           <aside className="min-w-0 lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-muted">Academic Foundation</p>
-              <div className="mt-5 space-y-5">
+              <div className="mt-4 space-y-4 sm:mt-5 sm:space-y-5">
                 {education.map((e) => (
                   <EducationCard
                     key={e.id}

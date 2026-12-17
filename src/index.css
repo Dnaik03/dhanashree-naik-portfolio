@@ -7,11 +7,14 @@
 
 /* ---------- Light mode (default) ---------- */
 :root {
-  --bg: #faf8f5; /* warm alabaster */
-  --fg: #18181b; /* text */
+  --bg: #faf8f5;
+  /* warm alabaster */
+  --fg: #18181b;
+  /* text */
   --muted: rgba(24, 24, 27, 0.62);
   --line: rgba(24, 24, 27, 0.14);
-  --accent: #c89d5c; /* brass */
+  --accent: #c89d5c;
+  /* brass */
 
   /* Segmented nav pill */
   --nav-track: #f2efe9;
@@ -31,7 +34,8 @@
 
 /* ---------- Dark mode ---------- */
 [data-theme='dark'] {
-  --bg: #0e0e11; /* deep obsidian */
+  --bg: #0e0e11;
+  /* deep obsidian */
   --fg: #f4f4f6;
   --muted: rgba(244, 244, 246, 0.62);
   --line: rgba(244, 244, 246, 0.16);
@@ -63,8 +67,26 @@
   --font-condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 html {
   scroll-behavior: smooth;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -72,7 +94,6 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 ::selection {
@@ -91,6 +112,7 @@ body {
 
 /* Hide the system cursor only on devices with a real mouse (custom cursor replaces it) */
 @media (pointer: fine) {
+
   body,
   a,
   button {
@@ -107,33 +129,55 @@ body {
 
 /* ---------- Capability ribbon marquee ---------- */
 @keyframes marquee-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
 }
+
 @keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
 }
+
 .marquee-track {
   display: flex;
   width: max-content;
   animation: marquee-left 45s linear infinite;
 }
+
 .marquee-track.reverse {
   animation-name: marquee-right;
   animation-duration: 52s;
 }
+
 /* Pause while hovering so the text can be read */
 .ribbon:hover .marquee-track {
   animation-play-state: paused;
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
+  .marquee-track {
+    animation: none;
+  }
 }
 
 /* ---------- Monochrome company logos (works for any black SVG/PNG) ---------- */
-.logo-mono { filter: brightness(0); }
-[data-theme='dark'] .logo-mono { filter: brightness(0) invert(1); }
+.logo-mono {
+  filter: brightness(0);
+}
+
+[data-theme='dark'] .logo-mono {
+  filter: brightness(0) invert(1);
+}
 
 /* ---------- Faint architectural grid behind the hero portrait ---------- */
 .hero-grid {
@@ -152,6 +196,7 @@ body {
   --bot-body-b: #17171b;
   --bot-rim: rgba(255, 255, 255, 0.14);
 }
+
 [data-theme='dark'] {
   --bot-body-a: #f4f0e6;
   --bot-body-b: #cdc6b6;

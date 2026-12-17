@@ -188,13 +188,13 @@ export default function Beyond() {
   }
 
   return (
-    <section id="beyond" className="relative scroll-mt-16 px-6 py-28 md:px-16 md:py-36">
+    <section id="beyond" className="relative scroll-mt-16 px-4 py-20 sm:px-6 md:px-16 md:py-36">
       <div className="mx-auto max-w-[1240px]">
         <p className="text-[12px] font-medium tracking-[0.28em] text-muted">{beyondIntro.eyebrow}</p>
         <h2 className="mt-5 max-w-[820px] font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.1] tracking-[-0.01em]">{beyondIntro.subtitle}</h2>
 
-        {/* the four crates */}
-        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {/* the four crates — 2x2 on mobile, original on sm+ */}
+        <div className="mt-8 grid grid-cols-2 gap-x-2 gap-y-6 sm:mt-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
           {beyondCrates.map((c) => (
             <ArchiveCrate
               key={c.id}
@@ -212,7 +212,7 @@ export default function Beyond() {
         </div>
 
         {/* details for the active crate */}
-        <div className="mt-20">
+        <div className="mt-10 md:mt-20">
           <AnimatePresence mode="wait">
             <motion.div key={active} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
               {active === 'volunteering' && (

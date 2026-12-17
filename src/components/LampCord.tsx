@@ -72,18 +72,20 @@ export default function LampCord({ theme, onToggle, visible }: Props) {
     <>
       {/* Expanding glow/shade burst from the lamp on every toggle */}
       {flash > 0 && (
-        <motion.div
-          key={flash}
-          className="pointer-events-none fixed right-6 top-6 z-30 h-[70vmax] w-[70vmax] translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            background: isLight
-              ? 'radial-gradient(circle, rgba(255,226,170,0.85) 0%, rgba(255,226,170,0) 62%)'
-              : 'radial-gradient(circle, rgba(8,8,12,0.8) 0%, rgba(8,8,12,0) 62%)',
-          }}
-          initial={{ opacity: 0.9, scale: 0.15 }}
-          animate={{ opacity: 0, scale: 1 }}
-          transition={{ duration: 1.1, ease: 'easeOut' }}
-        />
+        <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+          <motion.div
+            key={flash}
+            className="absolute right-6 top-6 h-[70vmax] w-[70vmax] translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              background: isLight
+                ? 'radial-gradient(circle, rgba(255,226,170,0.85) 0%, rgba(255,226,170,0) 62%)'
+                : 'radial-gradient(circle, rgba(8,8,12,0.8) 0%, rgba(8,8,12,0) 62%)',
+            }}
+            initial={{ opacity: 0.9, scale: 0.15 }}
+            animate={{ opacity: 0, scale: 1 }}
+            transition={{ duration: 1.1, ease: 'easeOut' }}
+          />
+        </div>
       )}
 
       <motion.div
@@ -94,7 +96,7 @@ export default function LampCord({ theme, onToggle, visible }: Props) {
         style={{ pointerEvents: visible ? 'auto' : 'none' }}
       >
         {/* Fixture: ceiling mount, cable, socket and bulb. The cord hangs from the ring on the mount. */}
-        <div className="relative h-[84px] w-14">
+        <div className="pointer-events-none relative hidden h-[84px] w-14 md:pointer-events-auto md:block">
           <div className="absolute left-[6px] top-0 h-2.5 w-11 rounded-b-md bg-gradient-to-b from-[#d9b87c] to-[#8f6a2f]" />
           <div className="absolute left-[28px] top-2.5 h-7 w-px bg-fg/40" />
           <div className="absolute left-[22px] top-[38px] h-3.5 w-3 rounded-sm bg-gradient-to-r from-[#8f6a2f] via-[#e2c58f] to-[#8f6a2f]" />
@@ -104,13 +106,13 @@ export default function LampCord({ theme, onToggle, visible }: Props) {
             animate={
               isLight
                 ? {
-                    backgroundColor: '#FFE9B8',
-                    boxShadow: '0 0 24px 8px rgba(200,157,92,0.55), 0 0 80px 30px rgba(200,157,92,0.25)',
-                  }
+                  backgroundColor: '#FFE9B8',
+                  boxShadow: '0 0 24px 8px rgba(200,157,92,0.55), 0 0 80px 30px rgba(200,157,92,0.25)',
+                }
                 : {
-                    backgroundColor: '#3A3A40',
-                    boxShadow: '0 0 0px 0px rgba(200,157,92,0), 0 0 0px 0px rgba(200,157,92,0)',
-                  }
+                  backgroundColor: '#3A3A40',
+                  boxShadow: '0 0 0px 0px rgba(200,157,92,0), 0 0 0px 0px rgba(200,157,92,0)',
+                }
             }
             transition={{ duration: 0.6 }}
           />

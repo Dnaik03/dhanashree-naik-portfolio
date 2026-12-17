@@ -21,7 +21,7 @@ import {
 } from 'framer-motion'
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import { ContactShadows } from '@react-three/drei'
 import {
   howIWorkSteps,
   skillCards,
@@ -43,10 +43,8 @@ function readCssColor(varName: string, fallback: string) {
   return val || fallback
 }
 
-
 function HouseScene({
   stage,
-  stepIndex,
 }: {
   stage: 0 | 1 | 2 | 3 | 4 | 5
   stepIndex: number
@@ -58,7 +56,6 @@ function HouseScene({
   const roofFrameRef = useRef<THREE.Group>(null)
   const roofRef = useRef<THREE.Group>(null)
   const decorRef = useRef<THREE.Group>(null)
-  
 
   const accentHex = useMemo(
     () => readCssColor('--accent', '#d6a16a'),
@@ -412,7 +409,6 @@ function HouseScene({
           />
 
           {/* Window opening on front wall */}
-          {/* Side window divisions */}
           <Beam
             position={[0.48, 0.9, 1.12]}
             size={[0.08, 1.58, 0.14]}
@@ -435,7 +431,6 @@ function HouseScene({
             />
           </mesh>
         </group>
-
 
         {/* STAGE 04 — FINISHED ROOF AND EXTERIOR */}
         <group ref={roofRef} position={[0, 0.22, 0]}>
@@ -498,8 +493,8 @@ function HouseScene({
           <mesh position={[0.85, 1.0, 1.19]}>
             <boxGeometry args={[0.65, 0.65, 0.035]} />
             <meshStandardMaterial
-              color={isLit ? "#ffc66b" : "#8ca2a5"}
-              emissive={isLit ? "#ffad42" : "#263c43"}
+              color={isLit ? '#ffc66b' : '#8ca2a5'}
+              emissive={isLit ? '#ffad42' : '#263c43'}
               emissiveIntensity={isLit ? 1.8 : 0.2}
               metalness={0.25}
               roughness={0.18}
@@ -590,8 +585,8 @@ function HouseScene({
             <mesh key={x} position={[x, 0.32, 1.3]}>
               <sphereGeometry args={[0.08, 12, 12]} />
               <meshStandardMaterial
-                color={isLit ? "#ffd49b" : "#8a806c"}
-                emissive={isLit ? "#ffb66b" : "#000000"}
+                color={isLit ? '#ffd49b' : '#8a806c'}
+                emissive={isLit ? '#ffb66b' : '#000000'}
                 emissiveIntensity={isLit ? 1.5 : 0}
               />
             </mesh>
@@ -601,31 +596,24 @@ function HouseScene({
         {/* HOUSE LIGHTING — ACTIVATES DURING IMPROVE */}
         {stage >= 5 && (
           <>
-            {/* Warm interior glow */}
             <pointLight
               position={[0, 1.5, 1.5]}
               intensity={2.5}
               distance={5}
               color="#ffbf69"
             />
-
-            {/* Entrance lighting */}
             <pointLight
               position={[-1.05, 1.8, 1.7]}
               intensity={2}
               distance={4}
               color="#ffd28a"
             />
-
-            {/* Left garden lighting */}
             <pointLight
               position={[-1.45, 0.6, 1.3]}
               intensity={1.2}
               distance={3}
               color="#ffe0a8"
             />
-
-            {/* Right garden lighting */}
             <pointLight
               position={[1.45, 0.6, 1.3]}
               intensity={1.2}
@@ -671,7 +659,6 @@ function House3DBuild({
     </div>
   )
 }
-
 
 function HowIWorkStage() {
   const [index, setIndex] = useState(0)
@@ -778,7 +765,6 @@ function ToolChip({ name }: { name: string }) {
   )
 }
 
-
 function Card({
   card,
   index,
@@ -824,7 +810,7 @@ function Card({
     <motion.article
       onClick={openDetails}
       data-cursor="EXPLORE"
-      className="!cursor-pointer flex flex-col rounded-2xl border p-5 transition-colors duration-300 hover:border-accent md:p-6"
+      className="!cursor-pointer flex touch-manipulation flex-col rounded-2xl border p-5 transition-colors duration-300 hover:border-accent md:p-6"
       style={{
         gridArea: '1 / 1',
         width,
@@ -914,11 +900,16 @@ function Card({
 
         <button
           type="button"
+          onPointerDown={(e) => {
+            e.stopPropagation()
+            draggedRef.current = false
+          }}
           onClick={(e) => {
             e.stopPropagation()
+            draggedRef.current = false
             onExplore(card)
           }}
-          className="!cursor-pointer flex items-center gap-2 text-[11px] font-semibold text-accent transition-all hover:gap-3"
+          className="relative z-20 !cursor-pointer flex touch-manipulation items-center gap-2 py-1 text-[11px] font-semibold text-accent transition-all hover:gap-3"
         >
           Explore <span aria-hidden>↗</span>
         </button>
@@ -971,7 +962,7 @@ function SkillDetails({
         initial={{ opacity: 0, y: 20, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.98 }}
-        className="max-h-[85vh] w-full max-w-2xl cursor-auto overflow-y-auto rounded-2xl border border-line p-6 outline-none md:p-8"
+        className="max-h-[85vh] w-full max-w-2xl cursor-auto overflow-y-auto overscroll-contain rounded-2xl border border-line p-6 outline-none md:p-8"
         style={{
           background: 'var(--bg)',
           cursor: 'auto',
@@ -1149,52 +1140,6 @@ function Carousel() {
     }
   }
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const current = pointer.current
-    if (!current || current.id !== e.pointerId) return
-
-    const delta = e.clientX - current.startX
-
-    if (Math.abs(delta) > 5) {
-      current.moved = true
-      draggedRef.current = true
-    }
-
-    if (current.moved && count > 1) {
-      pos.set(current.startPos - delta / spacing)
-    }
-  }
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const current = pointer.current
-    if (!current || current.id !== e.pointerId) return
-
-    if (current.moved) {
-      draggedRef.current = true
-      snap(Math.round(pos.get()))
-
-      // Prevent the drag-release from opening a card.
-      window.setTimeout(() => {
-        draggedRef.current = false
-      }, 100)
-    }
-
-    pointer.current = null
-
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    }
-  }
-
-  const handlePointerCancel = () => {
-    if (pointer.current?.moved) {
-      snap(Math.round(pos.get()))
-    }
-
-    pointer.current = null
-    draggedRef.current = false
-  }
-
   useEffect(() => {
     const handleMove = (e: PointerEvent) => {
       const current = pointer.current
@@ -1202,7 +1147,7 @@ function Carousel() {
 
       const delta = e.clientX - current.startX
 
-      if (Math.abs(delta) > 5) {
+      if (Math.abs(delta) > 10) {
         current.moved = true
         draggedRef.current = true
       }
@@ -1232,7 +1177,9 @@ function Carousel() {
 
         window.setTimeout(() => {
           draggedRef.current = false
-        }, 150)
+        }, 80)
+      } else {
+        draggedRef.current = false
       }
 
       pointer.current = null
@@ -1251,7 +1198,6 @@ function Carousel() {
 
   return (
     <div className="space-y-5">
-
       {/* Navigation ABOVE the cards */}
       <div className="flex items-center justify-center gap-5">
         <button
@@ -1286,12 +1232,10 @@ function Carousel() {
         aria-label="Skill domains"
         className="relative mx-auto max-w-[900px] touch-pan-y select-none px-0 py-5 outline-none"
         style={{ perspective: 1200, cursor: 'grab' }}
-
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') step(1)
           if (e.key === 'ArrowLeft') step(-1)
         }}
-
         onWheel={(e) => {
           if (
             Math.abs(e.deltaX) > Math.abs(e.deltaY) &&
@@ -1307,9 +1251,7 @@ function Carousel() {
             }, 650)
           }
         }}
-
         onPointerDown={handlePointerDown}
-
         onPointerLeave={() => {
           tiltX.set(0)
           tiltY.set(0)

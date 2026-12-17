@@ -45,7 +45,7 @@ export default function About() {
   // Live automatic counts from your data files
   const totalProjects = String(projects.length).padStart(2, '0')
   const totalSkills = String(
-    new Set(skillCards.flatMap((c) => c.capabilities)).size
+    new Set(skillCards.flatMap((c) => c.capabilities.slice(0, 3))).size
   ).padStart(2, '0')
   const totalCertifications = String(certifications.length).padStart(2, '0')
   const totalDesigns = String(designItems.length).padStart(2, '0')
@@ -58,13 +58,13 @@ export default function About() {
   ]
 
   return (
-    <section ref={sectionRef} id="about" className="relative scroll-mt-16 pt-32 md:pt-40">
-      <div className="mx-auto grid max-w-[1240px] gap-14 px-6 md:px-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+    <section ref={sectionRef} id="about" className="relative scroll-mt-16 pt-20 md:pt-40">
+      <div className="mx-auto grid w-full min-w-0 max-w-[1240px] gap-10 px-4 sm:px-6 md:px-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+        <div className="mx-auto w-full min-w-0 max-w-[290px] sm:max-w-[330px] lg:sticky lg:top-28 lg:mx-0 lg:max-w-none lg:self-start">
           <PuzzlePortrait sectionRef={sectionRef} />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <p className="text-[12px] font-medium tracking-[0.28em] text-muted">{about.eyebrow}</p>
 
           <h2 className="mt-8 font-display text-[clamp(2.2rem,4.8vw,4.2rem)] font-medium leading-[1.04] tracking-[-0.012em]">

@@ -20,7 +20,15 @@ const PALETTE = {
 
 // Wordmark font size — shared with Preloader so the particles appear exactly where the text was
 export function getWordmarkSize() {
-  return Math.round(Math.min(window.innerWidth * 0.07, 84))
+  const width =
+    window.visualViewport?.width ??
+    document.documentElement.clientWidth
+
+  const nameWidthFactor = content.name.length * 0.78
+
+  return Math.round(
+    Math.min(84, width * 0.07, (width * 0.88) / nameWidthFactor),
+  )
 }
 
 interface Source {
@@ -124,7 +132,7 @@ export default function ParticleCanvas({ phase, theme }: Props) {
     const ctx = canvas.getContext('2d')!
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const N = window.innerWidth < 768 ? 5000 : 9500 // particle count (fewer on phones)
+    const N = document.documentElement.clientWidth < 768 ? 5000 : 9500 // particle count (fewer on phones)
 
     const px = new Float32Array(N)
     const py = new Float32Array(N)
@@ -151,11 +159,41 @@ export default function ParticleCanvas({ phase, theme }: Props) {
     let resizeTimer = 0
     const mouse = { x: -9999, y: -9999 }
 
+
+
     function getBox() {
-      if (window.innerWidth >= 1024) return { x: W * 0.52, y: 92, w: W * 0.48 - 16, h: H - 92 }
-      const top = 84
-      return { x: 0, y: top, w: W, h: window.innerHeight * 0.52 - top }
+      const viewportWidth = document.documentElement.clientWidth
+      const viewportHeight = document.documentElement.clientHeight
+
+      if (viewportWidth >= 1024) {
+        return {
+          x: W * 0.52,
+          y: 92,
+          w: W * 0.48 - 16,
+          h: H - 92,
+        }
+      }
+
+      if (viewportWidth < 768) {
+        const width = Math.min(W * 0.98, 410)
+
+        return {
+          x: (W - width) / 2,
+          y: 48,
+          w: width,
+          h: Math.min(viewportHeight * 0.48, 375),
+        }
+      }
+
+      return {
+        x: 0,
+        y: 64,
+        w: W,
+        h: Math.min(viewportHeight * 0.28, 185),
+      }
     }
+
+
 
     function seedFallbackTargets() {
       for (let i = 0; i < N; i++) {
@@ -271,7 +309,7 @@ export default function ParticleCanvas({ phase, theme }: Props) {
         w,
         h,
         ox: box.x + (box.w - w) / 2,
-        oy: box.y + (box.h - h),
+        oy: box.y + (box.h - h) * (window.innerWidth >= 1024 ? 1 : 0.5),
         tone,
         edge,
         subject,
@@ -438,7 +476,7 @@ export default function ParticleCanvas({ phase, theme }: Props) {
         x += g.measureText(chr).width + tracking
       }
       const data = g.getImageData(0, 0, W, hh).data
-      const offY = window.innerHeight / 2 - hh / 2
+      const offY = H / 2 - hh / 2
       const pts: number[] = []
       for (let y = 0; y < hh; y += 2) {
         for (let xx = 0; xx < W; xx += 2) {
@@ -616,7 +654,7 @@ export default function ParticleCanvas({ phase, theme }: Props) {
     }
 
     window.addEventListener('pointermove', onMove)
-    document.documentElement.addEventListener('mouseleave', onLeave)
+    document.documentElement.removeEventListener('mouseleave', onLeave)
     window.addEventListener('resize', onResize)
     window.addEventListener(ASCEND_TO_PORTRAIT_EVENT, onAscend)
 
@@ -642,7 +680,7 @@ export default function ParticleCanvas({ phase, theme }: Props) {
       cancelAnimationFrame(raf)
       window.clearTimeout(resizeTimer)
       window.removeEventListener('pointermove', onMove)
-      document.documentElement.addEventListener('mouseleave', onLeave)
+      document.documentElement.removeEventListener('mouseleave', onLeave)
       window.removeEventListener('resize', onResize)
       window.removeEventListener(ASCEND_TO_PORTRAIT_EVENT, onAscend)
       observer.disconnect()

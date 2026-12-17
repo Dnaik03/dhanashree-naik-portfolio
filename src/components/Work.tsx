@@ -35,7 +35,7 @@ export default function Work({ onOpen }: { onOpen: (slug: string) => void }) {
   const isDesignCrate = crate === 'design'
 
   return (
-    <section id="work" className="relative scroll-mt-16 px-6 pb-28 pt-32 md:px-16 md:pt-40">
+    <section id="work" className="relative scroll-mt-16 px-4 pb-20 pt-20 sm:px-6 md:px-16 md:pb-28 md:pt-40">
       <div className="mx-auto max-w-[1240px]">
         <p className="text-[12px] font-medium tracking-[0.28em] text-muted">02 / WORK DELIVERED</p>
         <h2 className="mt-5 font-display text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[1.05] tracking-[-0.01em]">
@@ -47,7 +47,7 @@ export default function Work({ onOpen }: { onOpen: (slug: string) => void }) {
       </div>
 
       {/* Below the crates: case-study cards, or the design showcase */}
-      <div className="mt-20">
+      <div className="mt-10 md:mt-20">
         <AnimatePresence mode="wait">
           <motion.div
             key={crate}
