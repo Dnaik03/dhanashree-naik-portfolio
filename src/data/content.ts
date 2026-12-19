@@ -51,16 +51,21 @@ export const content = {
 
   about: {
     eyebrow: '01 / ABOUT ME',
+    workedWithLabel: 'WORKED WITH', // ADD THIS LINE
+
     roles: [
       'Associate Product Manager',
       'UI/UX & Product Designer',
       'AI Product Builder',
       '0-to-1 Execution',
     ],
+
     paragraph:
       "I'm Dhanashree Naik, a product builder and UI/UX designer who takes ideas from messy problem statements to shipped releases. Across a year-long product internship at TechWalnut, freelance builds, and AI-enabled apps, I've owned PRDs, interface design, UAT, and end-to-end prototyping.",
+
     personalNote:
       "When I'm not mapping user flows, you'll find me illustrating, writing poetry, or tinkering with new AI tools.",
+
     highlightWords: 3,
     location: 'Nagpur, Maharashtra, India',
   },
