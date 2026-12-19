@@ -120,9 +120,14 @@ function makePlaceholder(): HTMLCanvasElement {
 interface Props {
   phase: Phase
   theme: Theme
+  fadeOut?: boolean
 }
 
-export default function ParticleCanvas({ phase, theme }: Props) {
+export default function ParticleCanvas({
+  phase,
+  theme,
+  fadeOut = false,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const api = useRef<{ burst: () => void; setTheme: (t: Theme) => void; ascendFromBottom: () => void } | null>(null)
 
@@ -696,5 +701,15 @@ export default function ParticleCanvas({ phase, theme }: Props) {
     api.current?.setTheme(theme)
   }, [theme])
 
-  return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`
+      pointer-events-none absolute inset-0 h-full w-full
+      transition-opacity duration-1000 ease-out
+      ${fadeOut ? 'opacity-0' : 'opacity-100'}
+    `}
+      aria-hidden
+    />
+  )
 }

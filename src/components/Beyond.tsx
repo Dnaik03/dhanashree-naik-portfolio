@@ -1,234 +1,400 @@
 // ============================================================
 //  Beyond.tsx — "05 / BEYOND WORK"
-//  4 lid-opening crates → detail cards for the active crate.
-//  All text lives in src/data/beyondWorkData.ts
+//  Colorful scrapbook bento: split Poetry + Art photo card,
+//  ornamental Patent Certificate, photo-backed Leadership
+//  and Volunteering cards (no counts).
 // ============================================================
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  beyondCrates,
   beyondIntro,
-  creativeVenture,
-  DEFAULT_CRATE,
+  creativeVentures,
   leadership,
+  leadershipCard,
   patent,
   volunteering,
+  volunteeringCard,
   type Activity,
-  type BeyondCrateId,
 } from '../data/beyondWorkData'
-import ArchiveCrate from './ArchiveCrate'
 
-// ---------- Editorial card used by Volunteering + Leadership ----------
-function ActivityCard({ a, index }: { a: Activity; index: number }) {
+type ModalKind = 'leadership' | 'volunteering' | null
+
+// Ornamental corner flourish for the Patent Certificate
+function PaperCorner({ className }: { className: string }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4 }}
-      className="flex h-full flex-col rounded-2xl border border-line p-7 transition-colors duration-300 hover:border-accent/70 md:p-8"
-      style={{ background: 'color-mix(in srgb, var(--fg) 2.5%, transparent)' }}
+    <svg
+      width="34"
+      height="34"
+      viewBox="0 0 34 34"
+      fill="none"
+      className={`pointer-events-none absolute text-[#B5893D] ${className}`}
+      aria-hidden
     >
-      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">{a.period}</p>
-      <h3 className="mt-4 font-display text-[clamp(1.5rem,2.2vw,1.9rem)] font-medium leading-tight">{a.title}</h3>
-      <p className="mt-2 text-[13.5px] text-muted">{a.role}</p>
-      <p className="mt-5 flex-1 text-[14.5px] leading-relaxed">{a.summary}</p>
-      <ul className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+      <path d="M2 32V6C2 3.79 3.79 2 6 2H32" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7 32V10C7 8.34 8.34 7 10 7H32" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.6" />
+      <circle cx="9.5" cy="9.5" r="2" fill="currentColor" />
+    </svg>
+  )
+}
+
+// Draggable colorful sticker
+function Sticker({
+  children,
+  bg,
+  fg,
+  rotate = -6,
+  className = '',
+}: {
+  children: string
+  bg: string
+  fg: string
+  rotate?: number
+  className?: string
+}) {
+  return (
+    <motion.span
+      drag
+      dragConstraints={{ left: -24, right: 24, top: -18, bottom: 18 }}
+      dragElastic={0.45}
+      whileHover={{ scale: 1.08, rotate: rotate + 4 }}
+      whileTap={{ scale: 0.94 }}
+      className={`inline-flex cursor-grab select-none items-center rounded-full border-2 border-black/10 px-3 py-1 text-[10.5px] font-bold tracking-[0.14em] shadow-[0_5px_0_rgba(0,0,0,0.14)] active:cursor-grabbing ${className}`}
+      style={{ background: bg, color: fg, rotate }}
+    >
+      {children}
+    </motion.span>
+  )
+}
+
+function ActivityRow({ a }: { a: Activity }) {
+  return (
+    <article className="rounded-2xl border border-line p-5 md:p-6">
+      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-accent">{a.period}</p>
+      <h4 className="mt-2 font-display text-[1.25rem] font-medium leading-snug">{a.title}</h4>
+      <p className="mt-1 text-[13px] text-muted">{a.role}</p>
+      <p className="mt-3 text-[14px] leading-relaxed">{a.summary}</p>
+      <ul className="mt-4 flex flex-wrap gap-1.5">
         {a.tags.map((t) => (
-          <li key={t} className="rounded-full border border-line px-3 py-1.5 text-[11.5px] tracking-wide text-muted">
+          <li key={t} className="rounded-full border border-line px-2.5 py-1 text-[11px] text-muted">
             {t}
           </li>
         ))}
       </ul>
-    </motion.article>
-  )
-}
-
-// ---------- Crate 02: three cards on a timeline ----------
-function LeadershipTimeline() {
-  return (
-    <div className="relative">
-      <span className="absolute left-0 right-0 top-[6px] hidden h-px bg-line lg:block" aria-hidden />
-      <div className="grid gap-6 lg:grid-cols-3">
-        {leadership.map((a, i) => (
-          <div key={a.id} className="relative lg:pt-9">
-            <span
-              className="absolute left-0 top-0 hidden h-3.5 w-3.5 rounded-full bg-accent lg:block"
-              style={{ boxShadow: '0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 16px var(--accent)' }}
-            />
-            <ActivityCard a={a} index={i} />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ---------- Crate 03: patent dossier ----------
-function PatentDossier() {
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto max-w-[980px] rounded-3xl border border-line p-2.5"
-      style={{ background: 'color-mix(in srgb, var(--fg) 2.5%, transparent)' }}
-    >
-      <div className="relative overflow-hidden rounded-[1.25rem] border border-accent/50 p-7 md:p-12">
-        {/* amber seal */}
-        <motion.div
-          initial={{ scale: 1.6, rotate: -30, opacity: 0 }}
-          animate={{ scale: 1, rotate: -10, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 160, damping: 13, delay: 0.35 }}
-          className="absolute right-5 top-5 hidden sm:block"
-          aria-hidden
-        >
-          <svg width="116" height="116" viewBox="0 0 116 116">
-            <defs>
-              <radialGradient id="sealGrad" cx="35%" cy="30%">
-                <stop offset="0" stopColor="#E9D3A4" />
-                <stop offset="0.55" stopColor="#C89D5C" />
-                <stop offset="1" stopColor="#8F6A2F" />
-              </radialGradient>
-              <path id="sealRing" d="M58 58 m-39 0 a39 39 0 1 1 78 0 a39 39 0 1 1 -78 0" />
-            </defs>
-            <circle cx="58" cy="58" r="55" fill="url(#sealGrad)" />
-            <circle cx="58" cy="58" r="49" fill="none" stroke="#5c3f12" strokeOpacity="0.55" strokeWidth="1.2" strokeDasharray="2 3" />
-            <circle cx="58" cy="58" r="30" fill="none" stroke="#5c3f12" strokeOpacity="0.5" strokeWidth="1.2" />
-            <text fontSize="9.5" fontWeight="700" letterSpacing="3" fill="#4a3210">
-              <textPath href="#sealRing" startOffset="0">
-                PUBLISHED · INDIAN PATENT OFFICE ·
-              </textPath>
-            </text>
-            <path d="M58 40 63 53l14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z" fill="#4a3210" fillOpacity="0.8" />
-          </svg>
-        </motion.div>
-
-        <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted">{patent.dossierLabel}</p>
-
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-accent px-3.5 py-1.5 text-[11.5px] font-medium">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" style={{ boxShadow: '0 0 8px var(--accent)' }} />
-            {patent.status}
-          </span>
-          <span className="rounded-full border border-line px-3.5 py-1.5 text-[11.5px] text-muted">{patent.office}</span>
-        </div>
-
-        <h3 className="mt-8 max-w-[760px] font-display text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-[1.18] sm:pr-24">{patent.title}</h3>
-
-        <dl className="mt-10 grid border-y border-line md:grid-cols-3">
-          {patent.meta.map((m, i) => (
-            <div key={m.label} className={`px-1 py-6 md:px-6 ${i > 0 ? 'border-t border-line md:border-l md:border-t-0' : 'md:pl-0'}`}>
-              <dt className="text-[10px] font-medium uppercase tracking-[0.26em] text-muted">{m.label}</dt>
-              <dd className="mt-2.5 text-[14.5px] leading-snug">{m.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </motion.article>
-  )
-}
-
-// ---------- Crate 04: coming soon with a dot constellation ----------
-function ComingSoon() {
-  // fixed dots so the constellation never shuffles between renders
-  const dots = useMemo(
-    () => [
-      [8, 22], [20, 62], [31, 30], [44, 70], [53, 18], [64, 52], [76, 26], [88, 64], [95, 36], [14, 84], [60, 88], [38, 8],
-    ],
-    [],
-  )
-  const lines = [[0, 2], [2, 4], [4, 6], [6, 8], [1, 3], [3, 5], [5, 7], [2, 5], [0, 1], [9, 1], [10, 7], [11, 4]]
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto max-w-[980px] overflow-hidden rounded-3xl border border-line px-7 py-16 text-center md:px-16 md:py-24"
-      style={{ background: 'color-mix(in srgb, var(--fg) 2.5%, transparent)' }}
-    >
-      {/* dot constellation */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        {lines.map(([a, b], i) => (
-          <line key={i} x1={dots[a][0]} y1={dots[a][1]} x2={dots[b][0]} y2={dots[b][1]} stroke="var(--accent)" strokeOpacity="0.22" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
-        ))}
-      </svg>
-      {dots.map(([x, y], i) => (
-        <motion.span
-          key={i}
-          className="absolute h-1.5 w-1.5 rounded-full bg-accent"
-          style={{ left: `${x}%`, top: `${y}%` }}
-          animate={{ opacity: [0.25, 0.9, 0.25], scale: [1, 1.5, 1] }}
-          transition={{ duration: 3 + (i % 4), repeat: Infinity, delay: i * 0.3, ease: 'easeInOut' }}
-          aria-hidden
-        />
-      ))}
-
-      <div className="relative">
-        <span className="inline-block rounded-full bg-accent px-4 py-1.5 text-[11px] font-semibold tracking-[0.26em] text-[#0E0E11]">{creativeVenture.badge}</span>
-        <h3 className="mx-auto mt-8 max-w-[640px] font-display text-[clamp(2rem,4vw,3.2rem)] font-medium leading-[1.08]">{creativeVenture.title}</h3>
-        <p className="mx-auto mt-5 max-w-[520px] text-[15.5px] leading-relaxed text-muted">{creativeVenture.subtitle}</p>
-        <a href={creativeVenture.link.href} data-cursor="CONTACT" className="mt-9 inline-block border-b border-accent pb-1 text-[13.5px] font-medium tracking-wide transition-colors hover:text-accent">
-          {creativeVenture.link.label}
-        </a>
-      </div>
-    </motion.article>
+    </article>
   )
 }
 
 export default function Beyond() {
-  const [active, setActive] = useState<BeyondCrateId>(DEFAULT_CRATE)
-
-  const counts: Record<BeyondCrateId, number> = {
-    volunteering: volunteering.length,
-    leadership: leadership.length,
-    patent: 1,
-    creative: 1,
-  }
+  const [modal, setModal] = useState<ModalKind>(null)
 
   return (
-    <section id="beyond" className="relative scroll-mt-16 px-4 py-20 sm:px-6 md:px-16 md:py-36">
-      <div className="mx-auto max-w-[1240px]">
-        <p className="text-[12px] font-medium tracking-[0.28em] text-muted">{beyondIntro.eyebrow}</p>
-        <h2 className="mt-5 max-w-[820px] font-display text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.1] tracking-[-0.01em]">{beyondIntro.subtitle}</h2>
+    <section id="beyond" className="relative scroll-mt-20 overflow-x-clip px-4 py-20 sm:px-6 md:px-16 md:py-32">
+      {/* Subtle colorful ambient blobs behind the bento */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 top-28 h-72 w-72 rounded-full opacity-25 blur-3xl"
+        style={{ background: '#E5989B' }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 bottom-16 h-80 w-80 rounded-full opacity-20 blur-3xl"
+        style={{ background: '#76B893' }}
+      />
 
-        {/* the four crates — 2x2 on mobile, original on sm+ */}
-        <div className="mt-8 grid grid-cols-2 gap-x-2 gap-y-6 sm:mt-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
-          {beyondCrates.map((c) => (
-            <ArchiveCrate
-              key={c.id}
-              number={c.number}
-              title={c.title}
-              subtitle={c.subtitle}
-              count={counts[c.id]}
-              glow={c.glow}
-              cardColors={c.cardColors}
-              active={active === c.id}
-              onSelect={() => setActive(c.id)}
-              pillId="beyondActivePill"
-            />
-          ))}
+      <div className="relative mx-auto max-w-[1240px]">
+        {/* Interesting Editorial + Sticker Heading */}
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="text-[12px] font-medium tracking-[0.28em] text-muted">{beyondIntro.eyebrow}</p>
+            <h2 className="mt-4 font-display text-[clamp(2.1rem,4.4vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.02em]">
+              {beyondIntro.headlineTop}{' '}
+              <span className="relative inline-block">
+                <span className="relative z-10 italic text-[#231F20]">{beyondIntro.headlineHighlight}</span>
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1 -left-2 -right-2 top-1 -rotate-1 rounded-xl bg-[#F4D6C1]"
+                />
+              </span>
+            </h2>
+            <p className="mt-4 max-w-[580px] text-[15px] leading-relaxed text-muted">{beyondIntro.subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Sticker bg="#F7E3E8" fg="#3B232A" rotate={-5}>
+              ♡ SIDE QUESTS
+            </Sticker>
+            <Sticker bg="#E2EFE7" fg="#1E3A2B" rotate={4}>
+              ✦ AFTER 5 
+            </Sticker>
+          </div>
         </div>
 
-        {/* details for the active crate */}
-        <div className="mt-10 md:mt-20">
-          <AnimatePresence mode="wait">
-            <motion.div key={active} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
-              {active === 'volunteering' && (
-                <div className="grid gap-6 md:grid-cols-2">
-                  {volunteering.map((a, i) => (
-                    <ActivityCard key={a.id} a={a} index={i} />
-                  ))}
+        {/* BENTO GRID */}
+        <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:grid-rows-[minmax(250px,auto)_minmax(240px,auto)]">
+          {/* LEFT HERO — Two Wide Landscape Cards Stacked (No Reel Ratio, No Subtext) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-3 rounded-3xl border border-line bg-bg/80 p-3 shadow-sm lg:col-span-6 lg:row-span-2"
+          >
+            {/* Minimal header strip */}
+            <div className="flex items-center justify-between px-2 pt-1">
+              <span className="rounded-full bg-[#231F20] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F6F3E7]">
+                {creativeVentures.eyebrow}
+              </span>
+              <span className="text-[11px] font-semibold text-accent">IG Originals</span>
+            </div>
+
+            {/* Stacked landscape bento tiles */}
+            <div className="grid flex-1 grid-cols-1 gap-3">
+              {creativeVentures.brands.map((brand, idx) => (
+                <a
+                  key={brand.id}
+                  href={brand.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="OPEN IG"
+                  className="group relative flex min-h-[210px] flex-col justify-between overflow-hidden rounded-2xl p-5 text-white transition-transform duration-300 hover:-translate-y-0.5"
+                  style={{
+                    background:
+                      idx === 0
+                        ? 'linear-gradient(155deg, #6E3B4B 0%, #C97D8E 100%)'
+                        : 'linear-gradient(155deg, #1E3A2B 0%, #3E7B57 100%)',
+                  }}
+                >
+                  <img
+                    src={brand.image}
+                    alt={`${brand.name} — ${brand.badge}`}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(16,14,15,0.22) 0%, rgba(16,14,15,0.18) 45%, rgba(16,14,15,0.78) 100%)',
+                    }}
+                  />
+
+                  {/* Top: Badge + Palette Dots */}
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#231F20]">
+                      {brand.badge}
+                    </span>
+                    <div className="flex items-center -space-x-1" title="Brand color palette">
+                      {brand.palette.map((hex) => (
+                        <span
+                          key={hex}
+                          className="h-4 w-4 rounded-full border border-white/80 shadow-sm"
+                          style={{ background: hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bottom: Brand Name + Handle + Visit (No subtext) */}
+                  <div className="relative z-10 flex items-end justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-[1.7rem] font-semibold leading-none">{brand.name}</h3>
+                      <p className="mt-1.5 text-[12px] font-medium text-white/85">{brand.handle}</p>
+                    </div>
+                    <span className="rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold backdrop-blur-sm transition-colors group-hover:bg-white group-hover:text-[#231F20]">
+                      Visit ↗
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* TOP RIGHT — Patent Publishing Certificate (unchanged) */}
+          <motion.article
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-3xl border border-[#C89D5C]/60 p-3 text-[#2B2318] lg:col-span-6"
+            style={{
+              background: 'linear-gradient(145deg, #FBF7EC 0%, #F1E6CE 100%)',
+            }}
+          >
+            <div className="relative h-full rounded-2xl border border-[#B5893D]/45 p-6 md:p-7">
+              <PaperCorner className="left-2.5 top-2.5" />
+              <PaperCorner className="right-2.5 top-2.5 rotate-90" />
+              <PaperCorner className="bottom-2.5 left-2.5 -rotate-90" />
+              <PaperCorner className="bottom-2.5 right-2.5 rotate-180" />
+
+              <div className="absolute right-7 top-6 hidden sm:block" aria-hidden>
+                <svg width="70" height="70" viewBox="0 0 116 116">
+                  <defs>
+                    <radialGradient id="certSeal" cx="35%" cy="30%">
+                      <stop offset="0" stopColor="#F1DCAC" />
+                      <stop offset="0.55" stopColor="#C89D5C" />
+                      <stop offset="1" stopColor="#8F6A2F" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="58" cy="58" r="54" fill="url(#certSeal)" />
+                  <circle cx="58" cy="58" r="46" fill="none" stroke="#5c3f12" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="3 4" />
+                  <path d="M58 38 64 52l15 1-11 10 4 15-14-8-14 8 4-15-11-10 15-1z" fill="#4a3210" fillOpacity="0.82" />
+                </svg>
+              </div>
+
+              <div className="px-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#8F6A2F]">
+                  {patent.dossierLabel}
+                </p>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B5893D]/60 bg-white/60 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#5c3f12]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#B5893D]" />
+                    {patent.status}
+                  </span>
+                  <span className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#7A6642]">
+                    {patent.office}
+                  </span>
                 </div>
-              )}
-              {active === 'leadership' && <LeadershipTimeline />}
-              {active === 'patent' && <PatentDossier />}
-              {active === 'creative' && <ComingSoon />}
-            </motion.div>
-          </AnimatePresence>
+
+                <h3 className="mt-4 max-w-[490px] font-display text-[clamp(1.15rem,1.9vw,1.42rem)] font-medium leading-snug sm:pr-16">
+                  {patent.title}
+                </h3>
+
+                <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-[#B5893D]/35 pt-4 sm:grid-cols-3">
+                  {patent.meta.map((m) => (
+                    <div key={m.label}>
+                      <dt className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#8F6A2F]">{m.label}</dt>
+                      <dd className="mt-0.5 text-[12px] leading-snug text-[#2B2318]">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </motion.article>
+
+          {/* BOTTOM RIGHT A — Leadership & Activities (No subtext) */}
+          <motion.button
+            type="button"
+            onClick={() => setModal('leadership')}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="group relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-left text-white lg:col-span-3"
+            style={{ background: 'linear-gradient(155deg, #273A6B 0%, #5B7FD6 100%)' }}
+          >
+            <img
+              src={leadershipCard.image}
+              alt="Leadership and campus roles"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(180deg, rgba(16,20,34,0.22) 0%, rgba(16,20,34,0.82) 100%)',
+              }}
+            />
+
+            <span className="relative z-10 w-fit rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#273A6B]">
+              {leadershipCard.eyebrow}
+            </span>
+
+            <div className="relative z-10">
+              <h3 className="font-display text-[1.45rem] font-semibold leading-tight">{leadershipCard.title}</h3>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold">
+                View timeline <span className="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </div>
+          </motion.button>
+
+          {/* BOTTOM RIGHT B — Volunteering / Giving Back (No subtext) */}
+          <motion.button
+            type="button"
+            onClick={() => setModal('volunteering')}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="group relative flex min-h-[230px] flex-col justify-between overflow-hidden rounded-3xl p-6 text-left text-white lg:col-span-3"
+            style={{ background: 'linear-gradient(155deg, #6E473B 0%, #C88A5B 100%)' }}
+          >
+            <img
+              src={volunteeringCard.image}
+              alt="Giving back and volunteering"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(180deg, rgba(48,28,18,0.2) 0%, rgba(48,28,18,0.82) 100%)',
+              }}
+            />
+
+            <span className="relative z-10 w-fit rounded-full bg-[#FDE9D9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#5C3422]">
+              {volunteeringCard.eyebrow}
+            </span>
+
+            <div className="relative z-10">
+              <h3 className="font-display text-[1.45rem] font-semibold leading-tight">{volunteeringCard.title}</h3>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold">
+                Read stories <span className="transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </div>
+          </motion.button>
         </div>
       </div>
+
+      {/* Modal for Leadership OR Volunteering */}
+      <AnimatePresence>
+        {modal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setModal(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[82vh] w-full max-w-[760px] overflow-y-auto rounded-3xl border border-line p-6 md:p-8"
+              style={{ background: 'var(--bg)' }}
+            >
+              <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+                <h3 className="font-display text-[1.6rem] font-medium">
+                  {modal === 'leadership' ? 'Leadership & Activities' : 'Giving Back & Volunteering'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setModal(null)}
+                  className="rounded-full border border-line px-3 py-1 text-[12px] font-medium hover:border-accent"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="mt-6 space-y-3">
+                {(modal === 'leadership' ? leadership : volunteering).map((a) => (
+                  <ActivityRow key={a.id} a={a} />
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

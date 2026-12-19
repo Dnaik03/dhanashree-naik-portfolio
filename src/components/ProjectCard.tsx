@@ -1,7 +1,7 @@
 // ============================================================
 //  ProjectCard.tsx — one card in the sticky stacking deck
 //  Supports single web preview OR dual staggered mobile screens,
-//  plus an automatic "Live Website ↗" button when finalDesign.liveUrl is set.
+//  plus an automatic "Live Website ↗" button and video demo badge.
 // ============================================================
 import { motion, useTransform, type MotionValue } from 'framer-motion'
 import { categoryLabel, type Project } from '../data/projectsData'
@@ -21,6 +21,7 @@ export default function ProjectCard({ project, index, total, progress, onOpen }:
   const dim = useTransform(progress, [index / total, 1], [0, buried * 0.14])
 
   const hasDualMobile = Boolean(project.mobileImages && project.mobileImages.length > 0)
+  const hasVideo = Boolean(project.outcome.mockup && project.outcome.mockup.toLowerCase().endsWith('.mp4'))
   const liveUrl = project.liveUrl
 
   return (
@@ -32,18 +33,25 @@ export default function ProjectCard({ project, index, total, progress, onOpen }:
         {/* Top metadata bar */}
         <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-2.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-white/75 md:pb-4 md:text-[11px] md:tracking-[0.22em]">
           <span>{project.year}</span>
-          <span className="truncate text-right">
-            {project.company} / {categoryLabel[project.category]}
+          <span className="flex items-center gap-2 truncate text-right">
+            {hasVideo && (
+              <span className="hidden rounded-full bg-white/15 px-2 py-0.5 text-[9px] tracking-[0.14em] text-white sm:inline-block">
+                ▶ Video Walkthrough
+              </span>
+            )}
+            <span>
+              {project.company} / {categoryLabel[project.category]}
+            </span>
           </span>
         </div>
 
         <div className="mt-4 grid items-center gap-5 md:mt-8 md:grid-cols-[55fr_45fr] md:gap-10">
           {/* Left: text (55%) */}
           <div className="min-w-0">
-            <h3 className="font-display text-[clamp(1.45rem,6vw,2rem)] font-medium leading-[1.06] tracking-[-0.01em] md:text-[clamp(2.2rem,4.4vw,3.6rem)] md:leading-[1.02]">
+            <h3 className="font-display text-[clamp(1.45rem,6vw,2rem)] font-medium leading-[1.06] tracking-[-0.01em] md:text-[clamp(2.2rem,4.4vw,3.4rem)] md:leading-[1.04]">
               {project.title}
             </h3>
-            <p className="mt-2.5 max-w-[440px] text-[12.5px] leading-relaxed text-white/80 md:mt-4 md:text-[15px]">
+            <p className="mt-2.5 max-w-[460px] text-[12.5px] leading-relaxed text-white/85 md:mt-4 md:text-[15px]">
               {project.description}
             </p>
 
@@ -60,7 +68,7 @@ export default function ProjectCard({ project, index, total, progress, onOpen }:
                 data-cursor="OPEN"
                 className="rounded-full bg-[#FAF8F5] px-4 py-2 text-[11.5px] font-medium tracking-wide text-[#18181B] shadow-md transition-transform duration-300 hover:scale-[1.03] md:px-7 md:py-3.5 md:text-[13px]"
               >
-                View Case Study →
+                {hasVideo ? 'View Case Study + Demo →' : 'View Case Study →'}
               </button>
 
               {liveUrl && (

@@ -4,7 +4,7 @@
 //  on the same row, "@2026 Dhanashree Naik", and full-footer
 //  gold-to-dot ascend toward the portrait
 // ============================================================
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import DNLogo from './DNLogo'
 import Magnetic from './Magnetic'
@@ -61,6 +61,17 @@ const sectionIcons: SectionIconLink[] = [
     ),
   },
   {
+    label: 'Skills',
+    href: '#skills',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+        <path d="m2 17 10 5 10-5" />
+        <path d="m2 12 10 5 10-5" />
+      </svg>
+    ),
+  },
+  {
     label: 'Beyond',
     href: '#beyond',
     icon: (
@@ -88,16 +99,19 @@ const GOLD_PALETTE = ['#e8cf96', '#d6b16a', '#c89d5c', '#b58742', '#fff4d6', '#1
 
 function GoldDissolveCanvas({
   active,
-  footerEl,
+  footerRef,
   onComplete,
 }: {
   active: boolean
-  footerEl: HTMLElement | null
+  footerRef: React.RefObject<HTMLElement | null>
   onComplete: () => void
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
 
   useEffect(() => {
+    const footerEl = footerRef.current
     if (!active || !footerEl) return
     const canvas = canvasRef.current
     if (!canvas) return
@@ -115,13 +129,11 @@ function GoldDissolveCanvas({
     canvas.style.height = `${vh}px`
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    // Sample points across the golden footer surface so the entire gold field turns into dots
     const cols = Math.max(18, Math.floor(rect.width / 26))
     const rows = Math.max(5, Math.floor(rect.height / 24))
     const cellW = rect.width / cols
     const cellH = rect.height / rows
 
-    // Portrait target coordinates near upper-right / hero portrait zone
     const portraitTargetX = vw > 900 ? vw * 0.72 : vw * 0.5
     const portraitTargetY = vh * 0.24
 
@@ -163,7 +175,6 @@ function GoldDissolveCanvas({
 
       ctx.clearRect(0, 0, vw, vh)
 
-      // Golden footer veil that dissolves away as dots lift off
       const veilAlpha = Math.max(0, 0.92 * (1 - globalProgress * 1.45))
       if (veilAlpha > 0.01 && rect.top < vh) {
         const grad = ctx.createLinearGradient(0, rect.top, 0, rect.bottom)
@@ -178,7 +189,6 @@ function GoldDissolveCanvas({
       for (const d of dots) {
         const tSec = elapsed / 1000 - d.delay
         if (tSec < 0) {
-          // Draw resting gold dot before lift-off
           anyAlive = true
           ctx.beginPath()
           ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2)
@@ -188,7 +198,6 @@ function GoldDissolveCanvas({
           continue
         }
 
-        // Ascend upward toward portrait zone
         d.y -= d.vy * (1 + tSec * 1.35)
         const pullFactor = Math.min(0.045, tSec * 0.025)
         d.x += (d.targetX - d.x) * pullFactor + Math.sin(now * 0.008 + d.phase) * d.wobbleAmp
@@ -216,13 +225,13 @@ function GoldDissolveCanvas({
         rafId = requestAnimationFrame(render)
       } else {
         ctx.clearRect(0, 0, vw, vh)
-        onComplete()
+        onCompleteRef.current()
       }
     }
 
     rafId = requestAnimationFrame(render)
     return () => cancelAnimationFrame(rafId)
-  }, [active, footerEl, onComplete])
+  }, [active, footerRef])
 
   if (!active) return null
 
@@ -242,15 +251,24 @@ export default function Footer() {
   const { scrollYProgress } = useScroll()
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 220, damping: 28 })
 
+  const handleAscendComplete = useCallback(() => {
+    setAscending(false)
+  }, [])
+
   const handleAscendToTop = () => {
-    setAscending(true)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!prefersReducedMotion) {
+      setAscending(true)
+    }
     window.dispatchEvent(new CustomEvent(ASCEND_TO_PORTRAIT_EVENT))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
   }
 
   return (
     <footer
       ref={footerRef}
+      itemScope
+      itemType="https://schema.org/WPFooter"
       className="relative overflow-hidden border-t border-[#14110E]/15 px-6 py-12 text-[#14110E] md:px-16 md:py-14"
       style={{
         background: 'linear-gradient(145deg, #dcc089 0%, #c89d5c 48%, #b58742 100%)',
@@ -259,11 +277,10 @@ export default function Footer() {
     >
       <GoldDissolveCanvas
         active={ascending}
-        footerEl={footerRef.current}
-        onComplete={() => setAscending(false)}
+        footerRef={footerRef}
+        onComplete={handleAscendComplete}
       />
 
-      {/* Footer content dissolves cleanly as the gold surface turns into ascending dots */}
       <motion.div
         animate={{ opacity: ascending ? 0 : 1, y: ascending ? -10 : 0 }}
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
@@ -275,9 +292,7 @@ export default function Footer() {
         />
 
         <div className="relative mx-auto max-w-[1140px]">
-          {/* Single horizontal row on desktop: Brand left | Icons + "Waiting for you at the top" middle | Copyright right */}
           <div className="flex flex-col items-center justify-between gap-6 lg:flex-row">
-            {/* Left: Brand mark + sign-off */}
             <div className="flex items-center gap-3.5 self-start lg:self-auto">
               <div className="grid h-11 w-11 place-items-center rounded-2xl border border-[#14110E]/15 bg-[#14110E]/[0.06]">
                 <DNLogo size={26} />
@@ -286,15 +301,14 @@ export default function Footer() {
                 <p className="font-display text-[21px] font-medium leading-tight tracking-[-0.01em] text-[#14110E]">
                   Dhanashree Naik
                 </p>
-                <p className="text-[12px] text-[#14110E]/75">
+                <p className="text-[12px] text-[#14110E]/85">
                   Designed &amp; engineered with intention.
                 </p>
               </div>
             </div>
 
-            {/* Center: Section icons + "Waiting for you at the top" aligned on the same line */}
             <div className="flex flex-wrap items-center justify-center gap-2.5 rounded-full border border-[#14110E]/15 bg-[#14110E]/[0.06] p-1.5 backdrop-blur-xs">
-              <nav aria-label="Section quick links" className="flex items-center gap-1">
+              <nav aria-label="Footer portfolio sections" className="flex items-center gap-1">
                 {sectionIcons.map((item) => (
                   <a
                     key={item.href}
@@ -302,7 +316,7 @@ export default function Footer() {
                     aria-label={item.label}
                     title={item.label}
                     data-cursor={item.label.toUpperCase()}
-                    className="grid h-9 w-9 place-items-center rounded-full text-[#14110E]/80 transition-colors hover:bg-[#14110E] hover:text-[#FAF6EE]"
+                    className="grid h-9 w-9 place-items-center rounded-full text-[#14110E]/85 transition-colors hover:bg-[#14110E] hover:text-[#FAF6EE]"
                   >
                     {item.icon}
                   </a>
@@ -320,7 +334,7 @@ export default function Footer() {
                   onFocus={() => setHoverTop(true)}
                   onBlur={() => setHoverTop(false)}
                   data-cursor="TOP"
-                  aria-label="Waiting for you at the top"
+                  aria-label="Scroll back to top of portfolio"
                   className="group relative inline-flex items-center gap-2.5 rounded-full bg-[#14110E] py-1.5 pl-2 pr-4 text-[12.5px] font-medium text-[#FAF6EE] shadow-[0_10px_24px_rgba(20,17,14,0.2)] transition-transform duration-300 hover:scale-[1.02]"
                 >
                   <span className="relative grid h-7 w-7 place-items-center">
@@ -359,10 +373,9 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Colophon bar */}
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#14110E]/15 pt-4 text-[11px] font-medium tracking-[0.2em] text-[#14110E]/75 uppercase">
-            <span>@2026 Dhanashree Naik</span>
-            <span>Nagpur, India</span>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#14110E]/15 pt-4 text-[11px] font-medium tracking-[0.2em] text-[#14110E]/85 uppercase">
+            <small className="text-[11px] tracking-[0.2em]">&copy; 2026 Dhanashree Naik</small>
+            <address className="not-italic">Nagpur, India</address>
           </div>
         </div>
       </motion.div>

@@ -12,8 +12,21 @@ import { CopyIcon, GitHubIcon } from './Icons'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
+// 16px on mobile prevents iOS Safari auto-zoom on focus
 const field =
-  'w-full rounded-xl border bg-transparent px-4 py-3.5 text-[14.5px] outline-none transition-colors placeholder:text-muted/70 focus:border-accent'
+  'w-full rounded-xl border bg-transparent px-3.5 py-3 text-[16px] sm:px-4 sm:py-3.5 sm:text-[14.5px] outline-none transition-colors placeholder:text-muted/70 focus:border-accent'
+
+const PERSON_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Dhanashree Naik',
+  jobTitle: 'Product Designer, UI/UX & Frontend Engineer',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Nagpur',
+    addressCountry: 'IN',
+  },
+})
 
 export default function Contact() {
   const [form, setForm] = useState({ email: '', subject: '', message: '' })
@@ -24,9 +37,18 @@ export default function Contact() {
   const [hoverSubmit, setHoverSubmit] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const mode: BotMode = status === 'success' ? 'sent' : hoverSubmit ? 'hoverSubmit' : focused ? 'focus' : 'idle'
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }))
+  const mode: BotMode =
+    status === 'success' ? 'sent' : hoverSubmit ? 'hoverSubmit' : focused ? 'focus' : 'idle'
+
+  const set =
+    (k: keyof typeof form) =>
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const value = e.target.value
+        setForm((f) => ({ ...f, [k]: value }))
+        if (k === 'subject' && intent && value !== intent) {
+          setIntent(null)
+        }
+      }
 
   const pickIntent = (i: string) => {
     setIntent(i)
@@ -57,7 +79,7 @@ export default function Contact() {
       const res = await fetch(contact.formspreeUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, intent: intent ?? undefined }),
       })
       if (res.ok) {
         setStatus('success')
@@ -66,7 +88,7 @@ export default function Contact() {
         const data = await res.json().catch(() => null)
         setError(
           data?.errors?.map((x: { message: string }) => x.message).join(', ') ||
-          'Something went wrong. Please try again.'
+          'Something went wrong. Please try again.',
         )
         setStatus('error')
       }
@@ -79,50 +101,84 @@ export default function Contact() {
   const reset = () => {
     setForm({ email: '', subject: '', message: '' })
     setIntent(null)
+    setError('')
     setStatus('idle')
   }
 
   const socials = [
-    { label: 'LinkedIn', href: contact.linkedin, icon: <span className="text-[13px] font-bold">in</span> },
-    { label: 'GitHub', href: contact.github, icon: <GitHubIcon width={16} height={16} /> },
-    { label: 'Behance', href: contact.behance, icon: <span className="text-[13px] font-bold">Bē</span> },
+    {
+      label: 'LinkedIn',
+      href: contact.linkedin,
+      icon: <span className="text-[13px] font-bold">in</span>,
+    },
+    {
+      label: 'GitHub',
+      href: contact.github,
+      icon: <GitHubIcon width={16} height={16} />,
+    },
+    {
+      label: 'Behance',
+      href: contact.behance,
+      icon: <span className="text-[13px] font-bold">Bē</span>,
+    },
   ]
 
   return (
-    <section id="contact" className="relative scroll-mt-16 px-6 py-28 md:px-16 md:py-36">
-      <div className="mx-auto max-w-[1140px]">
-        <p className="text-[12px] font-medium tracking-[0.28em] text-muted">06 / CONTACT</p>
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="relative scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24 md:px-16 md:py-36"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: PERSON_JSON_LD }}
+      />
 
-        {/* items-stretch ensures left and right columns match total height */}
-        <div className="mt-8 grid gap-14 lg:grid-cols-12 lg:items-stretch">
-          {/* ---------- Left: companion + channels ---------- */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+      <div className="mx-auto max-w-[1140px]">
+        <p className="text-[11px] font-medium tracking-[0.24em] text-muted sm:text-[12px] sm:tracking-[0.28em]">
+          06 / CONTACT
+        </p>
+
+        <div className="mt-6 grid gap-10 sm:mt-8 lg:grid-cols-12 lg:items-stretch lg:gap-14">
+          {/* Left column */}
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
             <div>
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-[10.5px] font-medium tracking-[0.16em]">
-                <span className="relative flex h-2 w-2">
+              <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-[10px] font-medium tracking-[0.14em] sm:gap-2.5 sm:px-4 sm:py-2 sm:text-[10.5px] sm:tracking-[0.16em]">
+                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                {contact.availability}
+                <span className="truncate">{contact.availability}</span>
               </p>
-              <h2 className="mt-7 font-display text-[clamp(2.2rem,4.2vw,3.6rem)] font-medium leading-[1.04] tracking-[-0.01em]">
-                Let&rsquo;s build something <em className="italic text-accent">intentional</em> together.
+
+              <h2
+                id="contact-heading"
+                className="mt-5 font-display text-[clamp(1.9rem,7vw,3.6rem)] font-medium leading-[1.06] tracking-[-0.01em] sm:mt-7 sm:leading-[1.04]"
+              >
+                Let&rsquo;s build something{' '}
+                <em className="italic text-accent">intentional</em> together.
               </h2>
 
-              <div className="mt-10">
+              <div className="mt-8 flex justify-center sm:mt-10 lg:block">
                 <DNBot mode={mode} />
               </div>
             </div>
 
-            {/* Direct channels anchored to bottom of left column */}
-            <div className="mt-10 border-t border-line pt-8">
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3">
-                <span className="truncate text-[14px]">{contact.email}</span>
+            <div className="mt-8 border-t border-line pt-6 sm:mt-10 sm:pt-8">
+              <div className="flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-line px-3.5 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+                <a
+                  href={`mailto:${contact.email}`}
+                  itemProp="email"
+                  className="min-w-0 truncate text-[13.5px] hover:underline sm:text-[14px]"
+                >
+                  {contact.email}
+                </a>
                 <button
                   type="button"
                   onClick={copyEmail}
                   data-cursor="COPY"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-[12px] transition-colors hover:border-accent"
+                  aria-label="Copy email address"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[11.5px] transition-colors hover:border-accent sm:gap-2 sm:px-3.5 sm:text-[12px]"
                 >
                   {copied ? (
                     'Copied ✓'
@@ -133,29 +189,33 @@ export default function Contact() {
                   )}
                 </button>
               </div>
-              <div className="mt-5 flex flex-wrap gap-2.5">
+
+              <nav
+                aria-label="Social profiles"
+                className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-2.5"
+              >
                 {socials.map((s) => (
                   <motion.a
                     key={s.label}
                     href={s.href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="me noopener noreferrer"
                     data-cursor="OPEN"
                     whileHover={{ y: -3 }}
-                    className="inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2.5 text-[13px] transition-colors hover:border-accent"
+                    className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-[12.5px] transition-colors hover:border-accent sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-[13px]"
                   >
                     {s.icon}
                     {s.label}
                   </motion.a>
                 ))}
-              </div>
+              </nav>
             </div>
           </div>
 
-          {/* ---------- Right: message terminal (stretches to line up with social buttons) ---------- */}
-          <div className="flex lg:col-span-7">
+          {/* Right column: Formspree terminal */}
+          <div className="flex min-w-0 lg:col-span-7">
             <div
-              className="flex w-full flex-col rounded-3xl border p-6 md:p-9"
+              className="flex w-full flex-col rounded-2xl border p-5 sm:rounded-3xl sm:p-6 md:p-9"
               style={{
                 background: 'var(--nav-track)',
                 borderColor: 'var(--nav-track-border)',
@@ -169,38 +229,41 @@ export default function Contact() {
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
-                    className="grid flex-1 place-items-center text-center"
+                    className="grid flex-1 place-items-center py-8 text-center"
                   >
                     <div>
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ type: 'spring', stiffness: 220, damping: 12 }}
-                        className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-accent text-[#0E0E11]"
+                        className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent text-[#0E0E11] sm:h-20 sm:w-20"
                         style={{ boxShadow: '0 0 40px var(--accent)' }}
                       >
                         <svg
-                          width="34"
-                          height="34"
+                          width="30"
+                          height="30"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2.4"
                           strokeLinecap="round"
                           strokeLinejoin="round"
+                          aria-hidden="true"
                         >
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
                       </motion.div>
-                      <h3 className="mt-7 font-display text-[34px] leading-tight">✨ Message dispatched ✨</h3>
-                      <p className="mx-auto mt-3 max-w-[340px] text-[14.5px] text-muted">
-                        Thank you!! I will get back to you soon.
+                      <h3 className="mt-6 font-display text-[28px] leading-tight sm:mt-7 sm:text-[34px]">
+                        Message dispatched
+                      </h3>
+                      <p className="mx-auto mt-2.5 max-w-[340px] text-[14px] text-muted sm:mt-3 sm:text-[14.5px]">
+                        Thank you. I will get back to you soon.
                       </p>
                       <button
                         type="button"
                         onClick={reset}
                         data-cursor="AGAIN"
-                        className="mt-8 rounded-full border border-fg px-6 py-3 text-[13px] font-medium transition-colors hover:bg-fg hover:text-bg"
+                        className="mt-7 rounded-full border border-fg px-6 py-2.5 text-[13px] font-medium transition-colors hover:bg-fg hover:text-bg sm:mt-8 sm:py-3"
                       >
                         Send Another Message
                       </button>
@@ -213,12 +276,13 @@ export default function Contact() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    noValidate={false}
                     className="flex flex-1 flex-col justify-between"
                   >
-                    <div>
-                      <p className="text-[10.5px] font-medium uppercase tracking-[0.26em] text-muted">Quick intent</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                    <fieldset>
+                      <legend className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted sm:text-[10.5px] sm:tracking-[0.26em]">
+                        Quick intent
+                      </legend>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
                         {contact.intents.map((i) => (
                           <button
                             key={i}
@@ -226,7 +290,7 @@ export default function Contact() {
                             onClick={() => pickIntent(i)}
                             data-cursor="SELECT"
                             aria-pressed={intent === i}
-                            className="rounded-full border px-4 py-2 text-[12.5px] transition-colors"
+                            className="rounded-full border px-3.5 py-1.5 text-[12px] transition-colors sm:px-4 sm:py-2 sm:text-[12.5px]"
                             style={
                               intent === i
                                 ? {
@@ -242,20 +306,22 @@ export default function Contact() {
                           </button>
                         ))}
                       </div>
-                    </div>
+                    </fieldset>
 
-                    {/* flex-1 inputs + expanding textarea so the form fills the full card height cleanly */}
                     <div
-                      className="mt-7 flex flex-1 flex-col gap-4"
+                      className="mt-6 flex flex-1 flex-col gap-3.5 sm:mt-7 sm:gap-4"
                       onFocus={() => setFocused(true)}
                       onBlur={() => setFocused(false)}
                     >
                       <label className="block">
-                        <span className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-muted">Email</span>
+                        <span className="mb-1.5 block text-[10.5px] uppercase tracking-[0.18em] text-muted sm:text-[11px]">
+                          Email
+                        </span>
                         <input
                           required
                           type="email"
                           name="email"
+                          autoComplete="email"
                           value={form.email}
                           onChange={set('email')}
                           placeholder="you@company.com"
@@ -263,8 +329,11 @@ export default function Contact() {
                           style={{ borderColor: 'var(--line)' }}
                         />
                       </label>
+
                       <label className="block">
-                        <span className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-muted">Subject</span>
+                        <span className="mb-1.5 block text-[10.5px] uppercase tracking-[0.18em] text-muted sm:text-[11px]">
+                          Subject
+                        </span>
                         <input
                           required
                           type="text"
@@ -276,12 +345,15 @@ export default function Contact() {
                           style={{ borderColor: 'var(--line)' }}
                         />
                       </label>
+
                       <label className="flex flex-1 flex-col">
-                        <span className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-muted">Message</span>
+                        <span className="mb-1.5 block text-[10.5px] uppercase tracking-[0.18em] text-muted sm:text-[11px]">
+                          Message
+                        </span>
                         <textarea
                           required
                           name="message"
-                          rows={5}
+                          rows={4}
                           value={form.message}
                           onChange={set('message')}
                           onKeyDown={(e) => {
@@ -291,18 +363,20 @@ export default function Contact() {
                             }
                           }}
                           placeholder="Share role details, project scope, or a quick hello..."
-                          className={`${field} min-h-[140px] flex-1 resize-none`}
+                          className={`${field} min-h-[120px] flex-1 resize-none sm:min-h-[140px]`}
                           style={{ borderColor: 'var(--line)' }}
                         />
-                        <span className="mt-1.5 block text-[11px] text-muted/80">Tip: press Ctrl/Cmd + Enter to send</span>
+                        <span className="mt-1.5 hidden text-[11px] text-muted/80 sm:block">
+                          Tip: press Ctrl/Cmd + Enter to send
+                        </span>
                       </label>
                     </div>
 
-                    <div className="mt-7">
+                    <div className="mt-6 sm:mt-7">
                       {status === 'error' && (
                         <p
                           role="alert"
-                          className="mb-5 rounded-xl border border-[#C0392B]/60 px-4 py-3 text-[13px] text-[#C0392B]"
+                          className="mb-4 rounded-xl border border-[#C0392B]/60 px-3.5 py-2.5 text-[12.5px] text-[#C0392B] sm:mb-5 sm:px-4 sm:py-3 sm:text-[13px]"
                         >
                           {error}
                         </p>
@@ -317,8 +391,11 @@ export default function Contact() {
                           onFocus={() => setHoverSubmit(true)}
                           onBlur={() => setHoverSubmit(false)}
                           data-cursor="SEND"
-                          className="flex w-full items-center justify-center gap-3 rounded-full bg-accent px-8 py-4 text-[14px] font-semibold tracking-wide text-[#0E0E11] transition-[filter,box-shadow] duration-300 hover:brightness-105 disabled:opacity-80"
-                          style={{ boxShadow: '0 10px 28px color-mix(in srgb, var(--accent) 40%, transparent)' }}
+                          className="flex w-full items-center justify-center gap-3 rounded-full bg-accent px-6 py-3.5 text-[14px] font-semibold tracking-wide text-[#0E0E11] transition-[filter,box-shadow] duration-300 hover:brightness-105 disabled:opacity-80 sm:px-8 sm:py-4"
+                          style={{
+                            boxShadow:
+                              '0 10px 28px color-mix(in srgb, var(--accent) 40%, transparent)',
+                          }}
                         >
                           {status === 'sending' ? (
                             <>

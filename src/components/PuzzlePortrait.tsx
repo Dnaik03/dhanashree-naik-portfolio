@@ -188,6 +188,7 @@ export default function PuzzlePortrait({ sectionRef }: { sectionRef?: React.RefO
   const { scrollYProgress } = useScroll({
     target: sectionRef ?? wrapRef,
     offset: ['start 0.92', 'end 0.78'],
+    layoutEffect: false,
   })
 
   // Spring-damped progress prevents sudden snapping even during fast scrolling or anchor jumps
@@ -197,11 +198,7 @@ export default function PuzzlePortrait({ sectionRef }: { sectionRef?: React.RefO
     mass: 0.8,
   })
   useEffect(() => {
-    const unsubscribe = smoothProgress.on('change', (value) => {
-      console.log('PUZZLE SMOOTH PROGRESS:', value)
-    })
-
-    return () => unsubscribe()
+    
   }, [smoothProgress])
 
   const still = useMotionValue(1)
