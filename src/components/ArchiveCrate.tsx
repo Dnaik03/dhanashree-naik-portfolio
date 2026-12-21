@@ -306,7 +306,7 @@ function ArchiveCrateComponent({
                 ACTIVE · OPEN
               </motion.span>
             ) : (
-              <span className="text-[8.5px] tracking-[0.14em] text-muted/70 sm:text-[10px] sm:tracking-[0.2em]">
+                <span className="text-[8.5px] tracking-[0.14em] text-muted sm:text-[10px] sm:tracking-[0.2em]">
                 <span className="sm:hidden">TAP TO OPEN</span>
                 <span className="hidden sm:inline">HOVER TO OPEN</span>
               </span>
