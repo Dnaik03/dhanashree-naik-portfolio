@@ -250,10 +250,11 @@ export default function Hero({ phase: _phase, theme: _theme }: HeroProps) {
             aria-label="Toggle personal photo cards for Dhanashree Naik"
             aria-expanded={stickersOpen}
             className="
-              absolute inset-0 z-10 overflow-visible border-0 bg-transparent
-              focus-visible:outline focus-visible:outline-2
-              focus-visible:outline-offset-4 focus-visible:outline-accent
-            "
+    absolute left-[20%] top-[5%] z-10 h-[85%] w-[60%]
+    overflow-hidden rounded-t-[50%] border-0 bg-transparent
+    focus-visible:outline focus-visible:outline-2
+    focus-visible:outline-offset-4 focus-visible:outline-accent
+  "
           >
             <img
               src="/images-optimized/hero/portrait-cutout.webp"
@@ -262,10 +263,8 @@ export default function Hero({ phase: _phase, theme: _theme }: HeroProps) {
               loading="eager"
               decoding="async"
               className="
-                absolute bottom-[57px] left-1/2
-                h-[85%] w-auto max-w-[88%]
-                -translate-x-1/2 object-contain object-bottom
-              "
+      h-full w-full object-cover object-bottom
+    "
               draggable={false}
             />
           </motion.button>
