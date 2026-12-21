@@ -26,7 +26,11 @@ function Word({
   range: [number, number]
   highlight: boolean
 }) {
-  const opacity = useTransform(progress, range, [0.38, 1])
+  const opacity = useTransform(
+    progress,
+    range,
+    highlight ? [1, 1] : [0.38, 1]
+  )
   return (
     <motion.span
       style={{ opacity }}
