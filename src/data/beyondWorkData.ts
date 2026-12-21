@@ -44,7 +44,7 @@ export const creativeVentures = {
       handle: '@saoirse.aici', // TODO: exact IG handle
       href: 'https://www.instagram.com/ndmused?jplx=aHFlYXIzbWF1bndu', // TODO: exact IG URL
       badge: 'Poetry Brand',
-      image: '/images/beyond/poetry.jpg',
+      image: '/images-optimized/beyond/poetry.webp',
       palette: ['#F7E3E8', '#E5989B', '#B56576', '#3B232A'],
       accent: '#E5989B',
     },
@@ -54,7 +54,7 @@ export const creativeVentures = {
       handle: '@ndnextpiece', // TODO: exact IG handle
       href: 'https://www.instagram.com/ndnextpiece?evlk=czl0M3RiYzM1dg==', // TODO: exact IG URL
       badge: 'Art Brand',
-      image: '/images/beyond/art.jpeg',
+      image: '/images-optimized/beyond/art.webp',
       palette: ['#F6F3E7', '#2E5F3E', '#C89D5C', '#1E3A2B'],
       accent: '#76B893',
     },
@@ -80,13 +80,13 @@ export const patent = {
 export const leadershipCard = {
   eyebrow: 'CAMPUS & ROLES',
   title: 'Leadership & Activities',
-  image: '/images/beyond/leadership.jpg',
+  image: '/images-optimized/beyond/leadership.webp',
 }
 
 export const volunteeringCard = {
   eyebrow: 'GIVING BACK',
   title: 'Volunteering',
-  image: '/images/beyond/volunteering.jpg',
+  image: '/images-optimized/beyond/volunteering.webp',
 }
 
 export const leadership: Activity[] = [

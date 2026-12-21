@@ -70,9 +70,11 @@ export const content = {
     location: 'Nagpur, Maharashtra, India',
   },
 
+
   portrait: {
-    src: '/images/portrait.jpg',
-    puzzleSrc: '/images/about-me.jpg', // keep 3:4 portrait aspect ratio
+    src: '/images-optimized/portrait.webp',
+    puzzleSrc: '/images-optimized/about-me.webp',
     crop: { top: 0, height: 0.8 },
   },
+
 }

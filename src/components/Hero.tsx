@@ -256,7 +256,7 @@ export default function Hero({ phase: _phase, theme: _theme }: HeroProps) {
             "
           >
             <img
-              src="/images/hero/portrait-cutout.png"
+              src="/images-optimized/hero/portrait-cutout.webp"
               alt="Dhanashree Naik — Product Builder, UI/UX Designer, and AI Developer"
               fetchPriority="high"
               loading="eager"

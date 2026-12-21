@@ -19,7 +19,7 @@ const STICKERS: StickerItem[] = [
   {
     id: 'ramen',
     title: 'Ramen nights',
-    image: '/images/hero/ramen.jpg',
+    image: '/images-optimized/hero/ramen.webp',
     className: 'left-[-3%] top-[13%] md:left-[-24%] md:top-[7%]',
     rotate: -8,
     width: 'w-[105px] sm:w-[130px]',
@@ -27,7 +27,7 @@ const STICKERS: StickerItem[] = [
   {
     id: 'music',
     title: 'Live for music',
-    image: '/images/hero/concert.jpg',
+    image: '/images-optimized/hero/concert.webp',
     className: 'right-[-3%] top-[17%] md:right-[-24%] md:top-[10%]',
     rotate: 7,
     width: 'w-[105px] sm:w-[130px]',
@@ -35,7 +35,7 @@ const STICKERS: StickerItem[] = [
   {
     id: 'art',
     title: 'Art & little things',
-    image: '/images/hero/art.jpg',
+    image: '/images-optimized/hero/art.webp',
     className: 'left-[-3%] bottom-[15%] md:left-[-13%] md:bottom-[16%]',
     rotate: 6,
     width: 'w-[105px] sm:w-[130px]',
@@ -43,7 +43,7 @@ const STICKERS: StickerItem[] = [
   {
     id: 'swiftie',
     title: 'Forever a Swiftie',
-    image: '/images/hero/taylor-swift.jpg',
+    image: '/images-optimized/hero/taylor-swift.webp',
     className: 'right-[-3%] bottom-[16%] md:right-[-24%] md:bottom-[9%]',
     rotate: -6,
     width: 'w-[105px] sm:w-[130px]',
@@ -51,7 +51,7 @@ const STICKERS: StickerItem[] = [
   {
     id: 'poetry',
     title: 'Words & poetry',
-    image: '/images/hero/poetry.jpg',
+    image: '/images-optimized/hero/poetry.webp',
     className: 'left-[36%] top-[-1%] md:left-[37%] md:top-[-10%]',
     rotate: 4,
     width: 'w-[92px] sm:w-[112px]',
