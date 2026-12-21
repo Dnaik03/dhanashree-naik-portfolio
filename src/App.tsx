@@ -3,7 +3,6 @@
 // ============================================================
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import gsap from 'gsap'
 import { useTheme } from './hooks/useTheme'
 import { getProject } from './data/projectsData'
 import type { Phase } from './types'
@@ -46,20 +45,29 @@ export default function App() {
   const [caseSlug, setCaseSlug] = useState<string | null>(getSlugFromUrl)
   const pushedHistory = useRef(false)
 
-  // ---- Intro sequence (GSAP timeline) ----
+  // ---- Intro sequence ----
   useEffect(() => {
     if (prefersReducedMotion()) {
       setPhase('done')
       return
     }
 
-    const tl = gsap.timeline()
-    tl.call(() => setPhase('expand'), [], TIMING.expand)
-      .call(() => setPhase('burst'), [], TIMING.burst)
-      .call(() => setPhase('done'), [], TIMING.done)
+    const expandTimer = window.setTimeout(() => {
+      setPhase('expand')
+    }, TIMING.expand * 1000)
+
+    const burstTimer = window.setTimeout(() => {
+      setPhase('burst')
+    }, TIMING.burst * 1000)
+
+    const doneTimer = window.setTimeout(() => {
+      setPhase('done')
+    }, TIMING.done * 1000)
 
     return () => {
-      tl.kill()
+      window.clearTimeout(expandTimer)
+      window.clearTimeout(burstTimer)
+      window.clearTimeout(doneTimer)
     }
   }, [])
 
