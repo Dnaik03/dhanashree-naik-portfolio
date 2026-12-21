@@ -101,7 +101,6 @@ export default function App() {
   }, [caseSlug])
 
   const revealed = phase === 'burst' || phase === 'done'
-  const showSections = phase === 'done'
 
   return (
     <>
@@ -110,21 +109,18 @@ export default function App() {
       <LampCord theme={theme} onToggle={toggle} visible={revealed} />
       <Preloader phase={phase} />
 
-      {showSections && (
-        <>
-          <main id="main-content">
-            <Hero phase={phase} theme={theme} />
-            <Work onOpen={openCase} />
-            <Experience />
-            <About />
-            <Skills />
-            <Beyond />
-            <Contact />
-          </main>
-          <Footer />
-          <FloatingConnect />
-        </>
-      )}
+      <main id="main-content">
+        <Hero phase={phase} theme={theme} />
+        <Work onOpen={openCase} />
+        <Experience />
+        <About />
+        <Skills />
+        <Beyond />
+        <Contact />
+      </main>
+
+      <Footer />
+      <FloatingConnect />
 
       <AnimatePresence>
         {caseSlug && (

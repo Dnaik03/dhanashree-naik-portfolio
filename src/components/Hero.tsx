@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type MouseEvent } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import PersonalStickers from './PersonalStickers'
 import { content } from '../data/content'
@@ -208,12 +208,6 @@ export default function Hero({ phase: _phase, theme: _theme }: HeroProps) {
     smoothScrollTo(scrollTarget, 1200, 40)
   }
 
-  const portraitRef = useRef<HTMLImageElement>(null)
-
-  useEffect(() => {
-    portraitRef.current?.setAttribute('fetchpriority', 'high')
-  }, [])
-
   return (
     <section
       id="home"
@@ -262,9 +256,10 @@ export default function Hero({ phase: _phase, theme: _theme }: HeroProps) {
             "
           >
             <img
-              ref={portraitRef}
               src="/images/hero/portrait-cutout.png"
               alt="Dhanashree Naik — Product Builder, UI/UX Designer, and AI Developer"
+              fetchPriority="high"
+              loading="eager"
               decoding="async"
               className="
                 absolute bottom-[57px] left-1/2
