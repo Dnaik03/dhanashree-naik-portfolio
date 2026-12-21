@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import { content } from '../data/content'
 import type { Phase, Theme } from '../types'
 import { ASCEND_TO_PORTRAIT_EVENT } from './Footer'
+import { getWordmarkSize } from '../utils/wordmark'
 
 // ---------------- TUNING (safe to tweak) ----------------
 const K = 0.03 // spring stiffness: higher = snappier assembly
@@ -16,19 +17,6 @@ const MOUSE_PUSH = 5 // how hard the cursor pushes them
 const PALETTE = {
   light: { fg: '#18181B', accent: '#C89D5C' },
   dark: { fg: '#F4F4F6', accent: '#C89D5C' },
-}
-
-// Wordmark font size — shared with Preloader so the particles appear exactly where the text was
-export function getWordmarkSize() {
-  const width =
-    window.visualViewport?.width ??
-    document.documentElement.clientWidth
-
-  const nameWidthFactor = content.name.length * 0.78
-
-  return Math.round(
-    Math.min(84, width * 0.07, (width * 0.88) / nameWidthFactor),
-  )
 }
 
 interface Source {

@@ -1,7 +1,7 @@
 
 import { motion } from 'framer-motion'
 import DNLogo from './DNLogo'
-import { getWordmarkSize } from './ParticleCanvas'
+import { getWordmarkSize } from '../utils/wordmark'
 import { content } from '../data/content'
 import type { Phase } from '../types'
 

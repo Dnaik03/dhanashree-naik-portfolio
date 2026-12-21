@@ -1,7 +1,7 @@
 // ============================================================
 //  App.tsx — page shell, intro timeline, and case-study routing
 // ============================================================
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import gsap from 'gsap'
 import { useTheme } from './hooks/useTheme'
@@ -20,7 +20,8 @@ import Beyond from './components/Beyond'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import FloatingConnect from './components/FloatingConnect'
-import CaseStudy from './components/CaseStudy'
+
+const CaseStudy = lazy(() => import('./components/CaseStudy'))
 
 // Intro timing in seconds (0.0–2.0s)
 const TIMING = { expand: 0.5, burst: 1.5, done: 2.0 } as const
@@ -122,16 +123,18 @@ export default function App() {
       <Footer />
       <FloatingConnect />
 
-      <AnimatePresence>
-        {caseSlug && (
-          <CaseStudy
-            key="case"
-            slug={caseSlug}
-            onClose={closeCase}
-            onSwitch={openCase}
-          />
-        )}
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {caseSlug && (
+            <CaseStudy
+              key="case"
+              slug={caseSlug}
+              onClose={closeCase}
+              onSwitch={openCase}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
     </>
   )
 }
