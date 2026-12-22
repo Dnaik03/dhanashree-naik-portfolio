@@ -321,7 +321,7 @@ function Card({
           }}
           className="relative z-20 !cursor-pointer flex touch-manipulation items-center gap-2 py-1 text-[11px] font-semibold text-accent transition-all hover:gap-3"
         >
-          Explore <span aria-hidden>â†—</span>
+          Explore <span aria-hidden>↗</span>
         </button>
       </div>
     </motion.article>
@@ -381,7 +381,7 @@ function SkillDetails({ card, onClose }: { card: SkillCard; onClose: () => void 
             aria-label="Close skill details"
             className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-lg transition-colors hover:border-accent hover:text-accent"
           >
-            Ã—
+            ←
           </button>
         </div>
 
@@ -528,7 +528,7 @@ function Carousel() {
           aria-label="Previous skill domain"
           className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-accent bg-accent text-xl font-semibold text-[var(--bg)] shadow-lg transition-all hover:scale-105 hover:brightness-110"
         >
-          â†
+          ←
         </button>
 
         <span className="min-w-[75px] text-center text-xs font-medium tracking-[0.2em] text-accent">
@@ -541,7 +541,7 @@ function Carousel() {
           aria-label="Next skill domain"
           className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-accent bg-accent text-xl font-semibold text-[var(--bg)] shadow-lg transition-all hover:scale-105 hover:brightness-110"
         >
-          â†’
+          →
         </button>
       </div>
 
@@ -598,7 +598,7 @@ function Carousel() {
       </div>
 
       <p className="text-center text-xs text-muted/80">
-        Hold and drag to browse Â· Use the gold arrows Â· Select a card to explore
+        Hold and drag to browse · Use the gold arrows · Select a card to explore
       </p>
 
       <AnimatePresence>
