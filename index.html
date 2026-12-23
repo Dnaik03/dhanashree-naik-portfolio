@@ -4,13 +4,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font Preload -->
   <link rel="preload" href="/fonts/cormorant-garamond-v21-latin-500.woff2" as="font" type="font/woff2" crossorigin />
+
+  <!-- Search Engine Indexing -->
   <meta name="robots" content="index, follow" />
 
   <!-- Google Search Console Verification -->
   <meta name="google-site-verification" content="GRBH_cPcjzT2Z4fHEnTQCgbGTyUwvs26svdaYtbNEow" />
 
-  <!-- SEO -->
+  <!-- Primary SEO -->
   <title>Dhanashree Naik | Product &amp; Technology</title>
 
   <meta name="description"
@@ -18,9 +22,10 @@
 
   <link rel="canonical" href="https://dhanashree-naik-portfolio.vercel.app/" />
 
+  <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
 
-  <!-- Open Graph -->
+  <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dhanashree-naik-portfolio.vercel.app/" />
   <meta property="og:title" content="Dhanashree Naik | Product &amp; Technology" />
@@ -28,14 +33,14 @@
     content="Turning business needs and user problems into practical digital products through product thinking, UI/UX and technology." />
   <meta property="og:image" content="https://dhanashree-naik-portfolio.vercel.app/og-image.jpg" />
 
-  <!-- Twitter -->
+  <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dhanashree Naik | Product &amp; Technology" />
   <meta name="twitter:description"
     content="Product thinking, requirements, UI/UX and technology — exploring how business needs become practical digital products." />
   <meta name="twitter:image" content="https://dhanashree-naik-portfolio.vercel.app/og-image.jpg" />
 
-  <!-- Structured Data -->
+  <!-- Structured Data: Person -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -43,6 +48,7 @@
     "name": "Dhanashree Naik",
     "jobTitle": "Product & Technology Professional",
     "url": "https://dhanashree-naik-portfolio.vercel.app/",
+    "image": "https://dhanashree-naik-portfolio.vercel.app/og-image.jpg",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Nagpur",
@@ -63,10 +69,22 @@
   }
   </script>
 
-  <!-- Theme initialization -->
+  <!-- Structured Data: Website Identity -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Dhanashree Naik Portfolio",
+    "alternateName": "Dhanashree Naik",
+    "url": "https://dhanashree-naik-portfolio.vercel.app/"
+  }
+  </script>
+
+  <!-- Theme Initialization -->
   <script>
     try {
       var t = localStorage.getItem('theme');
+
       if (t === 'dark' || t === 'light') {
         document.documentElement.dataset.theme = t;
       }
@@ -77,6 +95,7 @@
 
 <body>
   <div id="root"></div>
+
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
